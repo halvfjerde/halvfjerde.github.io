@@ -71,12 +71,12 @@
     }
     @media (prefers-color-scheme: dark) {
       :root {
-        --paper: #131611;
-        --ink: #eef1e8;
-        --text: #b5bbad;
-        --muted: #8a9083;
-        --rule: #2a2f26;
-        --tile: #20251c;
+        --paper: #16161a;   /* rgb(22, 22, 26) */
+        --ink: #ececf0;
+        --text: #b4b4bc;
+        --muted: #8b8b94;
+        --rule: #2b2b31;
+        --tile: #232329;
         --halv: #97c93a;
         --accent-l: 0.78;
         --accent-c: 0.085;
@@ -102,6 +102,7 @@
     a { color: inherit; text-decoration: none; }
     a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
     small { color: var(--muted); font-size: 0.86em; font-weight: 400; }
+    :is(.row-name, .facts dd) small { margin-left: var(--s-1); }   /* 이름과 읽기 사이 */
     p { max-width: var(--measure); font-family: var(--font-mincho); text-wrap: pretty; word-break: keep-all; }
     /* 굵은 글자(600 이상)는 모두 굵은 고딕 벌로. 문단 속 굵은 글자와 부제도 여기에 든다 */
     :is(.top-mark, .top-nav, .lang-toggle, .hero-title, .hero-motto, .hero-now-k, .sec-title, .group-title,
@@ -182,8 +183,7 @@
       display: grid;
       grid-template-columns: minmax(0, 1fr);
       gap: var(--s-5);
-      padding: var(--s-7) 0;
-      border-top: 1px solid var(--rule);
+      padding: var(--s-6) 0;
     }
     .sec-title { color: var(--ink); font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.025em; line-height: 1.25; }
     .sec-body > * + * { margin-top: var(--s-4); }
@@ -224,7 +224,8 @@
     .row-name { color: var(--ink); font-weight: 600; white-space: nowrap; }
     .row-lead { flex: 1 1 var(--s-5); min-width: var(--s-5); border-bottom: 2px dotted color-mix(in srgb, var(--muted) 40%, transparent); transform: translateY(-0.3em); }
     .row-desc { color: var(--text); font-size: var(--t-s); text-align: right; }
-    a.row::after { content: "↗"; color: var(--muted); font-size: var(--t-xs); }
+    .row::after { content: "↗"; color: var(--muted); font-size: var(--t-xs); }
+    div.row::after { visibility: hidden; }   /* 링크 없는 줄: 설명 끝을 다른 줄과 맞춘다 */
     a.row:hover .row-name, a.row:hover::after { color: var(--c); }
     a.row:hover .row-lead { border-bottom-color: var(--c); }
 
@@ -241,13 +242,13 @@
     /* ══ 두 열 정보 ══ */
     .facts {
       display: grid;
-      grid-template-columns: max-content minmax(0, 1fr);
+      grid-template-columns: 5.5em minmax(0, 1fr);   /* 두 표의 값 열을 맞춘다 */
       gap: var(--s-2) var(--s-5);
       padding: var(--s-4) 0;
       border-block: 1px solid var(--rule);
     }
     .facts dt { color: var(--muted); font-weight: 600; }
-    .facts dd { color: var(--ink); font-weight: 500; word-break: keep-all; }
+    .facts dd { color: var(--ink); font-weight: 400; word-break: keep-all; }
     .swatch { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 2px; margin-right: var(--s-1); vertical-align: -0.05em; background: var(--halv-mark); }
 
     /* ══ 관심사 꼬리표 ══ */
@@ -281,8 +282,7 @@
       .row-lead { display: none; }
       .row-year, .row-name { margin-right: var(--s-2); white-space: normal; }
       .row-year:empty { display: none; }
-      .row-desc { text-align: left; }
-      a.row::after { margin-left: var(--s-2); }
+      .row-desc { text-align: left; margin-right: var(--s-2); }
       .cefr { grid-template-columns: max-content minmax(0, 1fr); }
       .cefr-note { grid-column: 2; margin-top: calc(-1 * var(--s-2)); }
       .cefr-axis-end { display: none; }
@@ -330,7 +330,7 @@
         <div class="hero-now">
           <span class="hero-now-k"><span data-l="ko">2026년 11월</span><span data-l="ja">2026年11月</span></span>
           <p data-l="ko">작은 출판사 <a href="https://l.halv.kr/" target="_blank" rel="noopener">유천서적편집소</a>를 세워, 철도를 중심으로 항공·해운·고속버스까지 한 권에 담은 『월간휴대시각표』를 매달 펴내고 있습니다.</p>
-          <p data-l="ja">小さな出版社<a href="https://l.halv.kr/" target="_blank" rel="noopener">流泉書籍編集所</a>（유천서적편집소）を立ち上げ、鉄道を中心に航空・海運・高速バスまで一冊にまとめた『月刊携帯時刻表』を毎月発行しています。</p>
+          <p data-l="ja">小さな出版社<a href="https://l.halv.kr/" target="_blank" rel="noopener">流泉書籍編集所</a>を立ち上げ、鉄道を中心に航空・海運・高速バスまで一冊にまとめた『月刊携帯時刻表』を毎月発行しています。</p>
         </div>
       </div>
     </section>
@@ -396,17 +396,17 @@
         <div class="group">
           <h3 class="group-title"><span data-l="ko">캐릭터</span><span data-l="ja">キャラクター</span></h3>
           <div class="index">
+            <a class="row" style="--h: 5" href="https://w.halv.kr/소세 (캐릭터)" target="_blank" rel="noopener">
+              <span class="row-name">소세 <small data-l="ja">ソセ</small></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">오너 캐릭터</span><span data-l="ja">オーナーキャラクター</span></span>
+            </a>
             <a class="row" style="--h: 7" href="/jun/" target="_blank" rel="noopener">
               <span class="row-name">JUN: 純 <small><span data-l="ko">쥰</span><span data-l="ja">じゅん</span></small></span><span class="row-lead"></span>
               <span class="row-desc"><span data-l="ko">시라타마 고양이 퍼소나</span><span data-l="ja">白玉ねこのペルソナ</span></span>
             </a>
             <a class="row" style="--h: 60" href="https://w.halv.kr/신유천" target="_blank" rel="noopener">
               <span class="row-name"><span data-l="ko">신유천</span><span data-l="ja">申流泉</span></span><span class="row-lead"></span>
-              <span class="row-desc"><span data-l="ko">바샤의 오너 캐릭터</span><span data-l="ja">バシャーのオーナーキャラ</span></span>
-            </a>
-            <a class="row" style="--h: 5" href="https://w.halv.kr/소세 (캐릭터)" target="_blank" rel="noopener">
-              <span class="row-name">소세</span><span class="row-lead"></span>
-              <span class="row-desc"><span data-l="ko">오너 캐릭터</span><span data-l="ja">オーナーキャラクター</span></span>
+              <span class="row-desc"><span data-l="ko">바샤의 오너 캐릭터</span><span data-l="ja">バシャのオーナーキャラ</span></span>
             </a>
           </div>
         </div>
@@ -423,19 +423,19 @@
           <h3 class="group-title"><span data-l="ko">웹</span><span data-l="ja">ウェブ</span></h3>
           <div class="index">
             <a class="row" style="--h: 127" href="https://w.halv.kr/" target="_blank" rel="noopener">
-              <span class="row-name"><span data-l="ko">쩌모위키</span><span data-l="ja">チョモウィキ <small>쩌모위키</small></span></span><span class="row-lead"></span>
+              <span class="row-name"><span data-l="ko">쩌모위키</span><span data-l="ja">チョモウィキ</span></span><span class="row-lead"></span>
               <span class="row-desc"><span data-l="ko">창작 위키</span><span data-l="ja">創作ウィキ</span></span>
             </a>
             <a class="row" style="--h: 40" href="https://w.halv.kr/Vierthalb" target="_blank" rel="noopener">
-              <span class="row-name">Vierthalb <small>피어탈브</small></span><span class="row-lead"></span>
+              <span class="row-name">Vierthalb <small data-l="ko">피어탈브</small><small data-l="ja">フィアタルブ</small></span><span class="row-lead"></span>
               <span class="row-desc"><span data-l="ko">미디어위키 테마</span><span data-l="ja">MediaWikiテーマ</span></span>
             </a>
             <a class="row" style="--h: 28" href="/curlybrace/" target="_blank" rel="noopener">
-              <span class="row-name">CurlyBrace <small>컬리브레이스</small></span><span class="row-lead"></span>
+              <span class="row-name">CurlyBrace <small data-l="ko">컬리브레이스</small><small data-l="ja">カーリーブレース</small></span><span class="row-lead"></span>
               <span class="row-desc"><span data-l="ko">마크다운·LaTeX 편집기</span><span data-l="ja">Markdown・LaTeXエディタ</span></span>
             </a>
             <a class="row" style="--h: 141" href="https://b.halv.kr" target="_blank" rel="noopener">
-              <span class="row-name">blóγue <small>블로구</small></span><span class="row-lead"></span>
+              <span class="row-name">blóγue <small data-l="ko">블로구</small><small data-l="ja">ブログ</small></span><span class="row-lead"></span>
               <span class="row-desc"><span data-l="ko">블로그</span><span data-l="ja">ブログ</span></span>
             </a>
             <a class="row" style="--h: 6" href="https://d.halv.kr" target="_blank" rel="noopener">
@@ -449,7 +449,7 @@
               <span class="row-name"><span data-l="ko">RSVP 리더</span><span data-l="ja">RSVPリーダー</span></span><span class="row-lead"></span>
             </a>
             <a class="row" style="--h: 247" href="https://y.halv.kr/" target="_blank" rel="noopener">
-              <span class="row-name">유셰레카수도학원</span><span class="row-lead"></span>
+              <span class="row-name">유셰레카수도학원 <small data-l="ja">ユシェレカスドハグォン</small></span><span class="row-lead"></span>
               <span class="row-desc"><span data-l="ko">대학 콘셉트 디스코드 서버</span><span data-l="ja">大学がコンセプトのDiscordサーバー</span></span>
             </a>
           </div>
@@ -459,7 +459,7 @@
           <h3 class="group-title"><span data-l="ko">입력</span><span data-l="ja">入力</span></h3>
           <div class="index">
             <a class="row" style="--h: 124" href="https://w.halv.kr/카르니셀레체" target="_blank" rel="noopener">
-              <span class="row-name">cuarniceléte <small>카르니셀레체</small></span><span class="row-lead"></span>
+              <span class="row-name">cuarniceléte <small data-l="ko">카르니셀레체</small><small data-l="ja">カルニセレチェ</small></span><span class="row-lead"></span>
               <span class="row-desc"><span data-l="ko">36키 무선 키보드</span><span data-l="ja">36キーのワイヤレスキーボード</span></span>
             </a>
             <a class="row" style="--h: 124" href="https://w.halv.kr/イズミ30×3" target="_blank" rel="noopener">
@@ -477,16 +477,16 @@
               <span class="row-desc"><span data-l="ko">#8, 2022–</span><span data-l="ja">#8、2022–</span></span>
             </a>
             <a class="row" style="--h: 259" href="https://w.halv.kr/동안어" target="_blank" rel="noopener">
-              <span class="row-name">同安語 <small>동안어</small></span><span class="row-lead"></span>
+              <span class="row-name">同安語 <small data-l="ko">동안어</small><small data-l="ja">トンアノ</small></span><span class="row-lead"></span>
               <span class="row-desc"><span data-l="ko">#15, 한국어족</span><span data-l="ja">#15、韓国語族</span></span>
             </a>
             <!-- 회색(#808080)은 색상이 없으므로 채도를 0 으로 둔다 -->
             <a class="row" style="--h: 0; --row-c: 0" href="https://w.halv.kr/하다어" target="_blank" rel="noopener">
-              <span class="row-name">하다어</span><span class="row-lead"></span>
+              <span class="row-name">하다어 <small data-l="ja">ハダオ</small></span><span class="row-lead"></span>
               <span class="row-desc"><span data-l="ko">#16, 스치와 공동 제작</span><span data-l="ja">#16、スチーさんと共作</span></span>
             </a>
             <a class="row" style="--h: 127" href="https://w.halv.kr/회밀어" target="_blank" rel="noopener">
-              <span class="row-name">Ӫмирэся <small>회밀어</small></span><span class="row-lead"></span>
+              <span class="row-name">Ӫмирэся <small data-l="ko">회밀어</small><small data-l="ja">フェミロ</small></span><span class="row-lead"></span>
               <span class="row-desc"><span data-l="ko">#17, 2026–</span><span data-l="ja">#17、2026–</span></span>
             </a>
           </div>
@@ -496,7 +496,7 @@
           <h3 class="group-title"><span data-l="ko">세계관</span><span data-l="ja">世界観</span></h3>
           <div class="index">
             <a class="row" style="--h: 7" href="https://w.halv.kr/바샤" target="_blank" rel="noopener">
-              <span class="row-name"><span data-l="ko">바샤</span><span data-l="ja">バシャー</span></span><span class="row-lead"></span>
+              <span class="row-name"><span data-l="ko">바샤</span><span data-l="ja">バシャ</span></span><span class="row-lead"></span>
               <span class="row-desc"><span data-l="ko">가상세계, 2026–</span><span data-l="ja">架空世界、2026–</span></span>
             </a>
             <a class="row" style="--h: 250" href="https://w.halv.kr/맑은 빛으로" target="_blank" rel="noopener">
@@ -520,17 +520,17 @@
         <div class="index">
           <a class="row" style="--h: 128" href="https://l.halv.kr/" target="_blank" rel="noopener">
             <span class="row-year">2026–</span>
-            <span class="row-name"><span data-l="ko">유천서적편집소</span><span data-l="ja">流泉書籍編集所 <small>유천서적편집소</small></span></span><span class="row-lead"></span>
+            <span class="row-name"><span data-l="ko">유천서적편집소</span><span data-l="ja">流泉書籍編集所</span></span><span class="row-lead"></span>
             <span class="row-desc"><span data-l="ko">대표</span><span data-l="ja">代表</span></span>
           </a>
           <a class="row" style="--h: 127" href="https://w.halv.kr/쩌모위키" target="_blank" rel="noopener">
             <span class="row-year">2025–</span>
-            <span class="row-name"><span data-l="ko">쩌모위키</span><span data-l="ja">チョモウィキ <small>쩌모위키</small></span></span><span class="row-lead"></span>
+            <span class="row-name"><span data-l="ko">쩌모위키</span><span data-l="ja">チョモウィキ</span></span><span class="row-lead"></span>
             <span class="row-desc"><span data-l="ko">설립자</span><span data-l="ja">設立者</span></span>
           </a>
           <div class="row" style="--h: 137">
             <span class="row-year"></span>
-            <span class="row-name"><span data-l="ko">녹색당</span><span data-l="ja">緑色党 <small>녹색당</small></span></span><span class="row-lead"></span>
+            <span class="row-name"><span data-l="ko">녹색당</span><span data-l="ja">緑色党</span></span><span class="row-lead"></span>
             <span class="row-desc"><span data-l="ko">당원</span><span data-l="ja">党員</span></span>
           </div>
         </div>
