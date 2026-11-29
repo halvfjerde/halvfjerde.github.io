@@ -1,96 +1,67 @@
 # Repo quick-start for AI coding agents
 
-This is a small, static GitHub Pages site (no build system). Keep guidance concise and focused on the actual patterns and conventions in this repo.
+Static GitHub Pages site for https://halv.kr (custom domain via `CNAME`). No build system, no package.json, no tests.
+Deploy = push to `main`.
 
-## Big picture
-- Static site served from root (GitHub Pages). Key pages:
-  - `index.html` — main homepage with scroll-driven sections and inline JS/CSS
-  - `portfolio.html` — portfolio page
-  - `csv/index.html` — an in-browser CSV editor (larger single-file app)
-- Styling is split between `stylesheet.css` and inline styles in pages (index and csv use their own local styles).
-- Images and binary assets live under `images/` (icons, profile, metro_seoul PDFs).
-- No package.json, bundler, or test runner present.
+## What is here
+- `index.html`: the home page, a bio and portfolio page in Korean and Japanese. One file with inline CSS and JS.
+- Small tools, each a self-contained page: `curlybrace/`, `jun/`, `cangjie/`, `m2m/`, `rsvp/`.
+- `csv/`: retirement notice only. `games/`, `timetable/`: forwarding pages only (the real sites are the repos
+  `games` → g.halv.kr and `timetable` → t.halv.kr).
+- `fonts/sans/` (Halv Sans = Alegreya Sans, OFL) and `fonts/un/` (UnBatang/UnDotum, GPL-2) are also loaded by other
+  halv.kr sites. Change them with care.
+- `stylesheet.css`, `top_script.js`, `bottom_script.js` are legacy files that no page loads.
+- New small tools go to `halv.kr/<name>/` as a subdirectory here.
 
-## How to run & preview locally
-- No build step. Serve files locally using any static server, e.g.:
-
-  ```bash
-  # Python builtin server
-  python3 -m http.server 8000
-
-  # Or use VS Code Live Server / `npx serve` if preferred
-  ```
-
-- Open `http://localhost:8000` (or the port you choose) and test in a modern browser.
-- Debugging: use browser DevTools (Console, Sources, Network, responsive mode, Lighthouse).
-
-## Project-specific patterns & conventions (use these when editing)
-- Scroll-driven hero (index):
-  - Structure: `.scroll-container` -> `.sticky-wrapper` -> many `.content-layer` elements.
-  - Behavior: inline script in `index.html` calculates progress as `scrollY / (container.offsetHeight - window.innerHeight)` and divides the timeline evenly across `steps.length`. When a given step is active, its `.content-layer` receives the `.active` class; past steps receive `.exit`.
-  - When adding/removing steps: simply add/remove `.content-layer` elements in document order — the JS divides the timeline by `steps.length` so no code edit is required.
-
-- Name slider (index): small text carousel using `#name-track` and `setInterval`. The transform is applied in `em` units; if you increase slides, adjust the translate offset logic accordingly.
-
-- Project cards: `.project-grid` (2-column grid) and `.project-card`. Icons are kept in `images/icons/`. To add a project, follow the same HTML structure and add the icon file under `images/icons/`.
-
-- Collapsible sections: pattern implemented in `top_script.js` and `bottom_script.js`.
-  - Use `collbutton` class on the button and give the sibling element `inactive_content` to control expand/collapse.
-  - The JS toggles `.inactive_content` and `style.maxHeight` for transitions.
-
-- CSV editor (`csv/index.html`): a larger single-file app. It uses CSS variables (declared in `:root`) and many UI patterns (chips, menu lists, inline editing). Treat it as a self-contained module; it's not wired into any build or test harness.
-
-## External integration points
-- Pretendard font served from a CDN in `index.html`.
-- CNAME file exists — repo is published to a custom domain via GitHub Pages. Deploy = push to the repo (no CI needed unless you add one).
-- External links (Twitter/X, Instagram, GitHub, Discord) are present in `index.html`; be careful when refactoring these elements not to break the link layout or text-tracking code.
-
-## Safe refactor guidance
-- Prefer editing small, self-contained files. Example safe edits:
-  - Add a `.content-layer` block (copy the structure used in `index.html` and keep its content compact).
-  - Add a new project card — follow `.project-card` markup and put assets in `images/icons/`.
-  - Update CSV UI only within `csv/` unless the change affects site-wide semantics.
-- Avoid changing `CNAME` unless you control DNS for the custom domain.
-
-## Examples (copy-ready snippets)
-- Add a new content layer (index):
-
-```html
-<div class="content-layer" id="step-N">
-  <h1>새 섹션 제목</h1>
-  <p>간단한 설명을 여기에 넣습니다.</p>
-</div>
+## Preview
+```bash
+python3 -m http.server 8000
 ```
+Check desktop and mobile widths, both languages (`?lang=ko`, `?lang=ja`), and light and dark mode.
 
-- Add a project card:
+## Home page (`index.html`)
+Normal scrolling page: sticky header, greeting, then sections 소개, 작업, 소속, 역량, 연락
+(`#about`, `#work`, `#roles`, `#skills`, `#contact`). Each section is `.sec` with the title in `.sec-head` and
+the content in `.sec-body`, which holds `.group`s with an `h3.group-title`.
 
+### Languages
+- Every visible string exists twice: `<span data-l="ko">…</span><span data-l="ja">…</span>`. CSS hides the other
+  language via `html[data-lang]`. Add both when adding text.
+- The choice comes from `?lang=`, then `localStorage` key `halv-lang`, then the browser language.
+- Korean text uses `word-break: keep-all`; Japanese uses `normal` with `line-break: strict`.
+
+### CSS
+- Tokens at the top of the `<style>` block. One block per component, no stacked overrides.
+- Spacing only from `--s-1` … `--s-8`; type sizes only from `--t-*`.
+- Fonts are the same two stacks as b.halv.kr, d.halv.kr and `rsvp/`. `--font` (gothic: Halv Sans, IshiiGothic via
+  TypeSquare, UnDotum) for headings, the hero title and subtitle, bold text, lists and UI; `--font-mincho`
+  (Newsreader, IshiiMincho Old via TypeSquare, UnBatang) for paragraphs. TypeSquare only serves halv.kr and only
+  fetches visible characters, so `setLang()` calls `Ts.loadFont()` after switching language.
+- Text at weight 600 or more uses `--font-bold` ("Halv Sans B", "IshiiGothic B", UnDotum…), never IshiiGothic R,
+  which has one weight and would be faux-bolded. Add new bold components to that `:is(…)` list.
+
+### Colour (deliberate decisions, keep them)
+- Lightness and chroma are shared with b.halv.kr and d.halv.kr: `--accent-l` / `--accent-c`
+  = 0.56 / 0.10 (light), 0.78 / 0.085 (dark).
+- `--accent` (hue 141): text and link green.
+- `--halv-mark` (hue 127, the hue of #81B11F): symbol-colour marks inside the content (swatch, language bars,
+  rules).
+- The raw symbol colour `--halv` (#81B11F) is used only for the square beside `halvfjerde` in the header.
+
+### List rows
 ```html
-<a href="https://example.com" target="_blank" class="project-card">
-  <img src="images/icons/myicon.png" alt="icon" class="project-icon">
-  <div class="project-info">
-    <span class="project-title">프로젝트 이름</span>
-    <span class="project-desc">설명</span>
-  </div>
+<a class="row" style="--h: 212" href="/rsvp/" target="_blank" rel="noopener">
+  <span class="row-name">Name <small>gloss</small></span><span class="row-lead"></span>
+  <span class="row-desc"><span data-l="ko">설명</span><span data-l="ja">説明</span></span>
 </a>
 ```
+- Each row has a coloured square. A row sets only its OKLCH hue in `--h`; the owner chooses a colour and only its
+  hue is used. An achromatic colour (grey) sets `--row-c: 0` as well.
+- The hover colour follows the row's colour.
+- `.row-desc` is optional; leave it out when the name says enough. Keep descriptions short.
+- Rows in 소속 have a `<span class="row-year">` before the name (empty if there is no year).
+- Non-link rows are `<div class="row">` (no arrow, no hover).
 
-- Collapsible block (use `collbutton`):
-
-```html
-<button class="collbutton">Toggle</button>
-<div class="inactive_content">숨길/보일 컨텐츠</div>
-```
-
-## What to look for when making changes
-- Index behavior is driven by DOM order, not hard-coded indexes — ensure order reflects visual flow.
-- Animations rely on `transform` and `maxHeight` toggles; test on both desktop and mobile viewports after edits.
-- Maintain use of `:root` CSS variables for colors and theme; prefer adding or reusing variables rather than hardcoding colors.
-- Avoid adding heavy frameworks without a clear reason (this is intentionally minimal-solid vanilla HTML/CSS/JS).
-
----
-
-If you'd like, I can also:
-- Add a short `CONTRIBUTING.md` with the preview server command and testing checklist, or
-- Expand this file with quick TODOs for accessibility checks (contrast, alt text) or localization notes.
-
-Please review and tell me which sections are unclear or need more detail. ✅
+## Content rules
+- Never invent words, names or examples in the owner's constructed languages.
+- Do not publish the owner's email address.

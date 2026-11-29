@@ -14,986 +14,581 @@
       if (l === 'ja' || l === 'ko') { document.documentElement.dataset.lang = l; document.documentElement.lang = l; }
     })();
   </script>
-  <link rel="stylesheet" as="style" crossorigin href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard-jp.min.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=Zen+Old+Mincho:wght@400&display=swap" rel="stylesheet">
+  <!-- 블로그·사전과 같은 글꼴: 고딕 자리 라틴은 Halv Sans, 한글은 은돋움·은바탕, 가나·한자는 寫硏 書體 (TypeSquare) -->
+  <link rel="stylesheet" href="/fonts/sans/sans.css?v=1" />
+  <link rel="stylesheet" href="/fonts/un/unbatang.css?v=2" />
+  <link rel="stylesheet" href="/fonts/un/undotum.css?v=2" />
+  <script type="text/javascript" src="//typesquare.com/accessor/ko/script/typesquare.js?ee85a1e0da0743cc9ca6031dd3b19c5d" charset="utf-8"></script>
 
   <style>
+    /* ══ 토큰 ══════════════════════════════════════════════════════
+       색: 유록색(#81B11F)이 상징색. 글자로 쓸 때는 대비를 맞춘 짙은 값을 쓴다.
+       글꼴: 고딕은 Halv Sans(라틴)·은돋움(한글)·石井ゴシック(가나·한자), 明朝는 Newsreader·은바탕·石井明朝.
+       간격: --s-* 만 쓴다. 한 번만 쓰는 여백은 두지 않는다. */
     :root {
-      --bg: #ffffff;
-      --fg: #1d1d1f; 
-      --muted: #86868b;
-      --halv: #81B11F;
-      --accent: #0071e3;
+      --paper: #fafbf7;
+      --ink: #1b2016;
+      --text: #4b5145;
+      --muted: #6e7468;
+      --rule: #e1e5da;
+      --tile: #eef1e8;
+      --halv: #81b11f;          /* 상징색 원래 값: 머리띠 표지에만 */
+      --accent-l: 0.56;         /* 강조색 명도·채도: b.halv.kr, d.halv.kr 과 같은 값 */
+      --accent-c: 0.10;
+      --accent: oklch(var(--accent-l) var(--accent-c) 141);
+      --halv-mark: oklch(var(--accent-l) var(--accent-c) 127);   /* 본문 안의 상징색 (#81B11F 의 hue) */
+      --focus: #2f6fd6;
+
+      /* 글꼴: 블로그·사전(rsvp 포함)과 같은 두 벌. 문단은 明朝, 제목·부제·굵은 글자·목록·UI 는 고딕 */
+      --font: "Halv Sans", "IshiiGothic R", "UnDotum", "Hiragino Sans", "Yu Gothic", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      /* 굵은 고딕: TypeSquare 의 石井ゴシック R 은 한 벌뿐이라 굵게 하면 가짜 굵기가 된다. 굵은 자리는 B 벌로 */
+      --font-bold: "Halv Sans B", "IshiiGothic B", "UnDotum", "Hiragino Sans", "Yu Gothic", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+      --font-mincho: "Newsreader", "IshiiMincho Old R", "UnBatang", "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", "AppleMyungjo", serif;
+
+      /* 글자 크기: 블로그·사전·rsvp 와 같은 작은 벌 */
+      --t-xs: 0.8rem;      /* 보조 정보 (사전의 작은 글자) */
+      --t-s: 0.85rem;      /* 설명, 내비 (rsvp --fs-caption) */
+      --t-m: 0.926rem;     /* 본문 (블로그·rsvp --fs-body) */
+      --t-l: 1.0625rem;    /* 소제목, 표어 */
+      --t-xl: 1.5rem;      /* 섹션 제목 (블로그 목록 h1) */
+      --t-hero: clamp(1.9rem, 5.2vw, 2.9rem);   /* rsvp 의 큰 글자와 같은 폭 */
+
+      --s-1: 4px;
+      --s-2: 8px;
+      --s-3: 12px;
+      --s-4: 16px;
+      --s-5: 24px;
+      --s-6: 36px;
+      --s-7: 56px;
+      --s-8: 96px;
+
+      --page: 800px;       /* 가운데 한 단 (제목은 내용 위에) */
+      --gutter: clamp(20px, 5vw, 48px);
+      --measure: 34em;     /* 본문 한 줄 길이 */
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #131611;
+        --ink: #eef1e8;
+        --text: #b5bbad;
+        --muted: #8a9083;
+        --rule: #2a2f26;
+        --tile: #20251c;
+        --halv: #97c93a;
+        --accent-l: 0.78;
+        --accent-c: 0.085;
+        --focus: #6aa5ff;
+      }
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    /* ══ 바탕 ══ */
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; scroll-padding-top: var(--s-8); }
     body {
-      font-family: 'Pretendard JP', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
-      color: var(--fg);
-      line-height: 1.5;
+      margin: 0;
+      background: var(--paper);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: var(--t-m);
+      line-height: 1.65;
+      font-variant-numeric: lining-nums;
       -webkit-font-smoothing: antialiased;
     }
+    h1, h2, h3, p, ul, dl, dd { margin: 0; padding: 0; }
+    ul { list-style: none; }
+    a { color: inherit; text-decoration: none; }
+    a:focus-visible, button:focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; border-radius: 3px; }
+    small { color: var(--muted); font-size: 0.86em; font-weight: 400; }
+    p { max-width: var(--measure); font-family: var(--font-mincho); text-wrap: pretty; word-break: keep-all; }
+    /* 굵은 글자(600 이상)는 모두 굵은 고딕 벌로. 문단 속 굵은 글자와 부제도 여기에 든다 */
+    :is(.top-mark, .top-nav, .lang-toggle, .hero-title, .hero-motto, .hero-now-k, .sec-title, .group-title,
+        .row-name, .facts dt, .tags li, .cefr-lang, .cefr-note b, .social-service, p b, p strong, p a) { font-family: var(--font-bold); }
+    :is(.row-name, .hero-title) small { font-family: var(--font); }   /* Halv Sans B 는 어느 굵기로도 굵으므로 작은 읽기는 보통 벌로 */
+    html[data-lang="ja"] p,
+    html[data-lang="ja"] .row { word-break: normal; line-break: strict; }
 
-    .scroll-container {
-      height: 500vh;
-      position: relative;
-    }
+    /* 언어 전환 */
+    html[data-lang="ko"] [data-l="ja"],
+    html[data-lang="ja"] [data-l="ko"] { display: none !important; }
 
-    .sticky-wrapper {
+    .wrap { max-width: var(--page); margin: 0 auto; padding: 0 var(--gutter); }
+    main { padding-bottom: var(--s-8); }
+
+    /* ══ 머리띠 ══ */
+    .top {
       position: sticky;
       top: 0;
-      height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      z-index: 10;
+      background: color-mix(in srgb, var(--paper) 90%, transparent);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--rule);
     }
-
-    .content-layer {
-  position: absolute;
-  text-align: left;
-  width: 80%;
-  max-width: 500px;
-  opacity: 0;
-  transform: translateY(20px);
-  transition: opacity 0.8s ease, transform 0.8s ease;
-  
-  pointer-events: none; 
-  visibility: hidden; 
-}
-
-.content-layer.active {
-  opacity: 1;
-  transform: translateY(0);
-  pointer-events: all;
-  visibility: visible;
-}
-
-.content-layer.exit {
-  opacity: 0;
-  transform: translateY(-20px);
-  pointer-events: none;
-  visibility: hidden;
-}
-
-    .content-layer.active {
-      opacity: 1;
-      transform: translateY(0);
-      pointer-events: all;
-    }
-
-    .content-layer.exit {
-      opacity: 0;
-      transform: translateY(-20px);
-    }
-      h1 {
-        font-size: clamp(2.5rem, 4.5vw, 2.8rem);
-        font-weight: 700;
-        letter-spacing: -0.025em;
-        line-height: 1.1em;
-        margin-bottom: 1rem;
-      }
-    
-    h3 {
-      font-size: clamp(1.03rem, 2.1vw, 1.15rem);
-      color: var(--muted);
+    .top-inner { display: flex; align-items: center; gap: var(--s-5); height: 56px; }
+    .top-mark { color: var(--ink); font-weight: 700; font-size: var(--t-l); letter-spacing: -0.01em; display: flex; align-items: center; gap: var(--s-2); }
+    .top-mark::before { content: ""; width: 9px; height: 9px; border-radius: 2px; background: var(--halv); }
+    .top-nav { display: flex; gap: var(--s-5); margin-left: auto; font-size: var(--t-s); font-weight: 600; color: var(--muted); }
+    .top-nav a:hover { color: var(--ink); }
+    .lang-toggle {
+      appearance: none;
+      font: inherit;
+      font-size: var(--t-xs);
       font-weight: 600;
-      max-width: 800px;
-      line-height: 1.3em;
-      margin: 0 auto;
-    }
-
-    p {
-      font-size: clamp(0.95rem, 2vw, 1rem);
       color: var(--muted);
-      font-weight: 500;
-      max-width: 800px;
-      line-height: 1.4em;
-      margin: 0 auto 0.5rem;
+      background: transparent;
+      border: 1px solid var(--rule);
+      border-radius: 999px;
+      padding: 2px var(--s-3);
+      cursor: pointer;
+    }
+    .lang-toggle:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* ══ 첫 화면 ══ */
+    .hero { padding: var(--s-8) 0 var(--s-7); }
+    .hero-title {
+      color: var(--ink);
+      font-size: var(--t-hero);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.03em;
+    }
+    .hero-wave { display: inline-block; font-size: 0.8em; }
+    .hero-motto { margin-top: var(--s-5); color: var(--muted); font-size: var(--t-l); font-weight: 600; }
+    .hero-motto b { color: var(--ink); font-weight: 700; }
+    .hero-body {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--s-6);
+      margin-top: var(--s-7);
+      padding-top: var(--s-5);
+      border-top: 1px solid var(--rule);
+    }
+    .hero-now { padding-left: var(--s-4); border-left: 3px solid var(--halv-mark); }
+    .hero-now-k { display: block; margin-bottom: var(--s-1); color: var(--muted); font-size: var(--t-xs); font-weight: 600; }
+    .hero-now a { color: var(--ink); font-weight: 700; }
+    .hero-now a:hover { color: var(--accent); }
+
+    /* 이름 슬라이더: 한 줄 높이씩 위로 넘긴다 */
+    .slider { display: inline-block; height: 1.12em; overflow: hidden; vertical-align: bottom; }
+    .slider-track { display: flex; flex-direction: column; transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1); }
+    .slider-item { height: 1.12em; white-space: nowrap; }
+    .name { color: var(--accent); }
+
+    /* ══ 섹션 ══ */
+    .sec {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--s-5);
+      padding: var(--s-7) 0;
+      border-top: 1px solid var(--rule);
+    }
+    .sec-title { color: var(--ink); font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.025em; line-height: 1.25; }
+    .sec-body > * + * { margin-top: var(--s-4); }
+    .sec-body > .group + .group { margin-top: var(--s-6); }
+
+    .group-title { color: var(--ink); font-size: var(--t-l); font-weight: 700; letter-spacing: -0.015em; }
+    .group > * + * { margin-top: var(--s-4); }
+
+    /* ══ 목록 (작업·소속·모습) ══
+       줄 사이 선 없이 촘촘하게 두고, 이름과 설명은 점선으로 잇는다.
+       줄마다 색 네모를 단다. 색상(hue)만 줄마다 --h 로 정하고 명도·채도는 --accent-l/c 를 같이 쓴다.
+       hue 는 사용자가 준 색에서 OKLCH hue 만 따온 값이다. */
+    .index { padding: var(--s-2) 0; border-block: 1px solid var(--rule); }
+    .row {
+      --c: oklch(var(--accent-l) var(--row-c, var(--accent-c)) var(--h, 141));   /* 무채색 줄은 --row-c: 0 */
+      display: flex;
+      align-items: baseline;
+      gap: var(--s-3);
+      padding: var(--s-1) 0;
       word-break: keep-all;
     }
-
-    .accent-text {
-      color: var(--fg);
-      font-weight: 700;
-      white-space: nowrap;
-      font-size: 1.03em;
+    .row::before {
+      content: "";
+      flex: none;
+      align-self: flex-start;
+      width: 8px;
+      height: 8px;
+      margin-top: calc(0.825em - 4px);   /* 첫 줄 가운데 (line-height 1.65 의 절반) */
+      border-radius: 2px;
+      background: var(--c);
     }
-
-    .accent-text:hover {
-      color: var(--halv);
+    .row-year {
+      flex: 0 0 3.6em;
+      color: var(--muted);
+      font-size: var(--t-s);
+      font-variant-numeric: lining-nums tabular-nums;
     }
+    .row-name { color: var(--ink); font-weight: 600; white-space: nowrap; }
+    .row-lead { flex: 1 1 var(--s-5); min-width: var(--s-5); border-bottom: 2px dotted color-mix(in srgb, var(--muted) 40%, transparent); transform: translateY(-0.3em); }
+    .row-desc { color: var(--text); font-size: var(--t-s); text-align: right; }
+    a.row::after { content: "↗"; color: var(--muted); font-size: var(--t-xs); }
+    a.row:hover .row-name, a.row:hover::after { color: var(--c); }
+    a.row:hover .row-lead { border-bottom-color: var(--c); }
 
-    .main-text {
-      color: var(--halv);
-      text-shadow: #81b11f28 0 0 15px;
+    /* ══ 언어: CEFR 여섯 칸 ══ */
+    .cefr { display: grid; grid-template-columns: max-content minmax(9rem, 15rem) minmax(0, 1fr); align-items: center; gap: var(--s-3) var(--s-5); }
+    .cefr-scale { display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px; }
+    .cefr-scale i { height: 8px; border-radius: 1px; background: var(--tile); }
+    .cefr-scale i.on { background: var(--halv-mark); }
+    .cefr-axis { font-size: var(--t-xs); color: var(--muted); text-align: center; font-variant-numeric: lining-nums tabular-nums; }
+    .cefr-lang { color: var(--ink); font-weight: 700; }
+    .cefr-note { font-size: var(--t-s); }
+    .cefr-note b { color: var(--ink); font-weight: 700; margin-right: var(--s-2); font-variant-numeric: lining-nums tabular-nums; }
+
+    /* ══ 두 열 정보 ══ */
+    .facts {
+      display: grid;
+      grid-template-columns: max-content minmax(0, 1fr);
+      gap: var(--s-2) var(--s-5);
+      padding: var(--s-4) 0;
+      border-block: 1px solid var(--rule);
     }
+    .facts dt { color: var(--muted); font-weight: 600; }
+    .facts dd { color: var(--ink); font-weight: 500; word-break: keep-all; }
+    .swatch { display: inline-block; width: 0.8em; height: 0.8em; border-radius: 2px; margin-right: var(--s-1); vertical-align: -0.05em; background: var(--halv-mark); }
 
-    .social-links {
-    display: flex;
-    justify-content: flex-start;
-    align-items: center; 
-    gap: 18px;
-    font-size: clamp(0.95rem, 2vw, 1rem);
-    color: var(--muted);
-    flex-wrap: wrap;
-}
+    /* ══ 관심사 꼬리표 ══ */
+    .tags { display: flex; flex-wrap: wrap; gap: var(--s-2); }
+    .tags li { color: var(--ink); font-weight: 600; font-size: var(--t-s); padding: 2px var(--s-3); border: 1px solid var(--rule); border-radius: 999px; }
+    .tags li.more { color: var(--muted); border-color: transparent; padding-inline: var(--s-1); }
 
-.social-items {
-    display: flex;
-    flex-direction: column;
-    line-height: 1.44rem;
-}
+    /* ══ 연락 ══ */
+    .social { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--rule); }
+    .social a { display: flex; flex-direction: column; padding: var(--s-4) var(--s-4) var(--s-4) 0; border-bottom: 1px solid var(--rule); }
+    .social a + a { padding-left: var(--s-4); border-left: 1px solid var(--rule); }
+    .social-service { color: var(--ink); font-weight: 700; }
+    .social-id { color: var(--muted); font-size: var(--t-s); }
+    .social a:hover .social-service { color: var(--accent); }
+    .inline-link { color: var(--ink); font-weight: 700; border-bottom: 1px solid var(--halv-mark); }
+    .inline-link:hover { color: var(--accent); }
+    .note { color: var(--muted); font-size: var(--t-s); }
+    .inline-name { color: var(--ink); font-weight: 700; }
 
-.sep {
-    opacity: 0.3;
-    font-size: 1.4rem;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    user-select: none;
-}
-
-.social-links .social-links-service {
-    text-decoration: none;
-    font-weight: 600;
-    display: inline-block;
-    font-size: clamp(0.95rem, 2vw, 1rem);
-    
-    background-clip: text;
-    -webkit-background-clip: text;
-    
-    background-image: linear-gradient(0deg, var(--fg), var(--fg));
-    color: transparent; 
-    
-    transition: all 0.4s ease;
-}
-
-.social-links .social-links-id {
-  text-decoration: none;
-  color: var(--muted);
-  font-size: clamp(0.95rem, 2vw, 1rem);
-}
-
-.link-twitter:hover {
-    background-image: linear-gradient(45deg, #1DA1F2, #00cdff);
-    filter: drop-shadow(0 0 10px rgba(29, 161, 242, 0.5));
-}
-
-.link-instagram:hover {
-    background-image: linear-gradient(45deg, #f09433, #e6683c, #dc2743, #cc2366, #bc1888);
-    filter: drop-shadow(0 0 10px rgba(220, 39, 67, 0.4));
-}
-
-.link-discord:hover {
-    background-image: linear-gradient(45deg, #5865F2, #7289da);
-    filter: drop-shadow(0 0 10px rgba(88, 101, 242, 0.4));
-}
-
-.link-github:hover {
-    background-image: linear-gradient(45deg, #24292e, #6e5494);
-    filter: drop-shadow(0 0 10px rgba(110, 84, 148, 0.3));
-}
-
-    .text-slider {
-    display: inline-block;
-    vertical-align: bottom;
-    height: 1.1em;
-    overflow: hidden;
-    position: relative;
-  }
-
-  .text-track {
-    display: flex;
-    flex-direction: column;
-    transition: transform 0.6s cubic-bezier(0.65, 0, 0.35, 1);
-  }
-
-  .slide-item {
-    height: 1.1em;
-    line-height: 1.1em;
-    display: block;
-  }
-
-
-.project-grid {
-  display: grid;
-  grid-template-columns: 1fr;
-  column-gap: 0;
-  row-gap: 0;
-  width: 100%;
-  max-width: 600px;
-  margin-top: 1.4rem;
-  border-top: 1px solid #e7e7e7;
-  pointer-events: all;
-}
-
-.project-card {
-  position: relative;
-  display: grid;
-  grid-template-columns: 36px minmax(0, 1fr) 18px;
-  align-items: center;
-  gap: 11px;
-  min-height: 63px;
-  padding: 8px 1px 8px;
-  border-bottom: 1px solid #e7e7e7;
-  background: transparent;
-  color: inherit;
-  text-decoration: none;
-  transition:
-    background-color 0.18s ease,
-    padding-left 0.18s ease;
-}
-
-.project-card::after {
-  content: "↗";
-  justify-self: end;
-  color: #a3a3a3;
-  font-size: 0.92rem;
-  line-height: 1;
-  transition:
-    color 0.18s ease,
-    transform 0.18s ease;
-}
-
-.project-card:hover {
-  padding-left: 6px;
-  background: linear-gradient(
-    to right,
-    rgba(129, 177, 31, 0.10),
-    rgba(129, 177, 31, 0)
-  );
-  transform: none;
-}
-
-.project-card:hover::after {
-  color: var(--halv);
-  transform: translate(2px, -2px);
-}
-
-.project-card:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-}
-
-.project-icon {
-  margin-left: 10px;
-  width: 32px;
-  height: 32px;
-  border-radius: 8px;
-  object-fit: cover;
-  background: #f5f5f7;
-  box-shadow: none;
-  text-align: center;
-  font-size: 20px;
-  line-height: 32px;
-}
-
-.project-info {
-  margin-left: 9px;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.project-title {
-  overflow: hidden;
-  color: var(--fg);
-  font-size: clamp(0.95rem, 2vw, 1rem);
-  font-weight: 700;
-  line-height: 1.35em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  transition: color 0.18s ease;
-}
-
-.project-card:hover .project-title {
-  color: var(--halv);
-}
-
-.project-desc {
-  overflow: hidden;
-  color: var(--muted);
-  font-size: clamp(0.8rem, 1.7vw, 0.8rem);
-  letter-spacing: -0.02em;
-  line-height: 1.4em;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.list {
-    padding-right: 6px;
-}
-
-@media (max-width: 600px) {
-  .project-grid {
-    grid-template-columns: 1fr;
-    max-width: 360px;
-    gap: 0;
-  }
-
-  .project-card {
-    grid-template-columns: 36px minmax(0, 1fr) 16px;
-    gap: 11px;
-    min-height: 66px;
-    padding: 12px 4px 12px 0;
-  }
-
-  .project-icon {
-    width: 35px;
-    height: 35px;
-    line-height: 35px;
-    font-size: 20px;
-    border-radius: 8px;
-  }
-
-  .social-links {
-    font-size: 1.05rem;
-  }
-
-  .social-items {
-    line-height: 1.35rem;
-  }
-}
-
-  
-@media (max-width: 820px) {
-  .side-nav-label {
-    display: none;
-  }
-
-  .content-layer {
-    padding-right: 24px;
-  }
-
-  #step-4 .project-grid,
-  #step-5 .project-grid,
-  #step-6 .project-grid {
-    width: calc(100% - 8px);
-  }
-}
-
-@media (max-width: 600px) {
-  .content-layer {
-    padding-right: 18px;
-  }
-
-  #step-4 .project-grid,
-  #step-5 .project-grid,
-  #step-6 .project-grid {
-    width: 100%;
-    max-width: none;
-  }
-}
-
-
-  .text-slider {
-    min-width: 3em;
-  }
-
-  .slide-item {
-    white-space: nowrap;
-  }
-      
-.personal-info {
-    line-height: 1.5;
-}
-
-      .page-title {
-         font-size: clamp(2.5rem, 7vw, 3.2rem);
-      }
-
-
-/* ── 언어 전환 ── */
-html[data-lang="ko"] [data-l="ja"],
-html[data-lang="ja"] [data-l="ko"] { display: none !important; }
-
-.lang-toggle {
-  position: fixed;
-  top: 16px;
-  right: clamp(10px, 2.5vw, 28px);
-  z-index: 210;
-  appearance: none;
-  font: inherit;
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--muted);
-  background: rgba(255, 255, 255, 0.85);
-  border: 1px solid #e7e7e7;
-  border-radius: 999px;
-  padding: 3px 11px;
-  cursor: pointer;
-  transition: color 0.2s ease, border-color 0.2s ease;
-}
-.lang-toggle:hover { color: var(--halv); border-color: var(--halv); }
-.lang-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-
-
-/* 일본어는 띄어쓰기가 없으므로 keep-all 을 쓰면 줄이 바뀌지 않는다 */
-html[data-lang="ja"] p { word-break: normal; line-break: strict; }
-
-@media (max-width: 600px) {
-  .lang-toggle { top: 12px; right: 10px; }
-}
-
-/* 장면이 늘어난 만큼 스크롤 길이를 늘린다 (JS 가 장면 수에 맞춰 다시 정한다) */
-.scroll-container { height: 1000vh; }
-
-/* 링크가 아닌 카드 (화살표 없음) */
-div.project-card::after { content: none; }
-div.project-card:hover { padding-left: 1px; background: transparent; }
-div.project-card:hover .project-title { color: var(--fg); }
-
-/* 글자 아이콘 (캐릭터 등) */
-.project-icon.letter {
-  color: #fff;
-  font-size: 15px;
-  font-weight: 700;
-}
-
-.swatch {
-  display: inline-block;
-  width: 0.8em;
-  height: 0.8em;
-  border-radius: 3px;
-  margin-right: 0.25em;
-  vertical-align: -0.05em;
-}
-
-.inline-link { color: var(--fg); font-weight: 700; text-decoration: none; }
-.inline-link:hover { color: var(--halv); }
-
-@media (max-width: 820px) {
-  .content-layer .project-grid { width: calc(100% - 8px); }
-}
-@media (max-width: 600px) {
-  .content-layer .project-grid { width: 100%; max-width: none; }
-}
-
-/* ══════════════════════════════════════════════════════════════
-   2026-11 다듬기. 짜임(장면·스크롤)은 그대로 두고 글자·색·옆 내비를 손본다.
-   ══════════════════════════════════════════════════════════════ */
-
-:root {
-  --text: #4b4b50;          /* 본문: 예전 회색(#86868b)보다 짙게 */
-  --rule: #e6e6e8;
-  --tile: #f5f5f7;
-  --halv-ink: #6c9616;      /* 흰 바탕 위 글자로 쓸 때의 유록 */
-  --halv-wash: rgba(129, 177, 31, 0.10);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    --bg: #161617;
-    --fg: #f5f5f7;
-    --text: #b9b9bf;
-    --muted: #86868b;
-    --rule: #303033;
-    --tile: #242426;
-    --halv: #97c93a;
-    --halv-ink: #a5d44a;
-    --halv-wash: rgba(151, 201, 58, 0.14);
-    --accent: #4aa3ff;
-  }
-}
-
-/* ── 글자 ── */
-body { font-feature-settings: "ss05", "tnum" 0; }
-h1 {
-  font-size: clamp(2rem, 4.2vw, 2.6rem);
-  letter-spacing: -0.03em;
-  line-height: 1.15;
-  margin-bottom: 1.1rem;
-  text-wrap: balance;
-}
-.page-title {
-  font-size: clamp(2.5rem, 6.4vw, 4rem);
-  line-height: 1.12;
-  margin-bottom: 1.2rem;
-}
-h3 { font-size: clamp(1.05rem, 2.1vw, 1.2rem); margin: 0; }
-p {
-  color: var(--text);
-  font-weight: 450;
-  line-height: 1.62;
-  margin: 0 0 0.7rem;
-  max-width: 34em;
-  text-wrap: pretty;
-}
-p small, .facts small, .project-title small { color: var(--muted); font-weight: 500; }
-.accent-text { font-size: 1em; }
-.main-text { color: var(--halv); text-shadow: none; }
-
-/* 이름 슬라이더 */
-.text-slider { height: 1.1em; }
-.slide-item { margin-bottom: 0.5em; }
-
-/* ── 장면 ── */
-.content-layer {
-  max-width: 520px;
-  transform: translateY(14px);
-  transition: opacity 0.45s ease, transform 0.55s cubic-bezier(0.2, 0.7, 0.2, 1), visibility 0s linear 0.45s;
-}
-.content-layer.active { transition-delay: 0.12s, 0.12s, 0s; }
-.content-layer.exit { transform: translateY(-14px); }
-
-/* ── 두 열로 맞춘 정보 목록 ── */
-.facts {
-  display: grid;
-  grid-template-columns: max-content minmax(0, 1fr);
-  gap: 0.42rem 1.4rem;
-  margin: 0.2rem 0 1.3rem;
-  padding: 0.95rem 0;
-  border-block: 1px solid var(--rule);
-  font-size: clamp(0.95rem, 2vw, 1rem);
-  line-height: 1.5;
-}
-.facts-k { color: var(--muted); font-weight: 600; }
-.facts-v { color: var(--fg); font-weight: 500; font-variant-numeric: tabular-nums; word-break: keep-all; }
-
-/* ── 목록 카드 ── */
-.project-grid { border-top-color: var(--rule); margin-top: 1.2rem; }
-.project-card { border-bottom-color: var(--rule); grid-template-columns: 34px minmax(0, 1fr) 18px; gap: 14px; }
-.project-card::after { color: var(--muted); opacity: 0.7; }
-.project-card:hover { background: linear-gradient(to right, var(--halv-wash), transparent); }
-.project-card:hover .project-title,
-.project-card:hover::after { color: var(--halv-ink); opacity: 1; }
-.project-icon { margin-left: 2px; background: var(--tile); }
-.project-info { margin-left: 0; }
-.project-desc { font-size: 0.82rem; letter-spacing: -0.01em; }
-.inline-link:hover, .accent-text:hover { color: var(--halv-ink); }
-.social-links .social-links-service { background-image: linear-gradient(0deg, var(--fg), var(--fg)); }
-
-/* ── 언어 단추 ── */
-.lang-toggle { background: color-mix(in srgb, var(--bg) 85%, transparent); border-color: var(--rule); }
-.lang-toggle:hover { color: var(--halv-ink); border-color: var(--halv); }
-
-/* ── 옆 내비: 흐르는 한 줄 ──
-   가는 세로줄 위에 장면마다 눈금을 두고, 스크롤한 만큼 유록색이 위에서부터 차오른다. */
-.side-nav {
-  --p: 0;
-  position: fixed;
-  right: clamp(12px, 2.6vw, 30px);
-  top: 50%;
-  transform: translateY(-50%);
-  z-index: 200;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-}
-.side-nav::before,
-.side-nav-fill {
-  content: "";
-  position: absolute;
-  top: 0;
-  right: 0;
-  width: 1.5px;
-  height: 100%;
-  border-radius: 1px;
-  background: var(--rule);
-  pointer-events: none;
-}
-.side-nav-fill {
-  width: 2px;
-  right: -0.25px;
-  background: var(--halv);
-  transform-origin: top;
-  transform: scaleY(var(--p));
-}
-.side-nav-item {
-  appearance: none;
-  background: none;
-  border: 0;
-  margin: 0;
-  padding: 0 0 0 12px;
-  height: 30px;
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  cursor: pointer;
-}
-.side-nav-label {
-  font-size: 0.78rem;
-  font-weight: 600;
-  color: var(--muted);
-  white-space: nowrap;
-  opacity: 0;
-  transform: translateX(4px);
-  transition: opacity 0.2s ease, transform 0.2s ease, color 0.2s ease;
-}
-.side-nav-tick {
-  width: 7px;
-  height: 1.5px;
-  border-radius: 1px;
-  background: var(--muted);
-  opacity: 0.45;
-  flex-shrink: 0;
-  transition: width 0.2s ease, background 0.2s ease, opacity 0.2s ease;
-}
-.side-nav-item:hover .side-nav-label,
-.side-nav-item.active .side-nav-label { opacity: 1; transform: none; }
-.side-nav-item.active .side-nav-label { color: var(--fg); }
-.side-nav-item:hover .side-nav-tick { width: 11px; opacity: 0.9; }
-.side-nav-item.active .side-nav-tick { width: 15px; background: var(--halv); opacity: 1; }
-.side-nav-item:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
-
-@media (max-width: 820px) {
-  .side-nav-label { display: none; }
-  .side-nav-item { height: 26px; padding-left: 14px; }
-}
-@media (max-width: 600px) {
-  .side-nav { right: 9px; }
-  .facts { gap: 0.38rem 1.1rem; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .content-layer, .content-layer.exit { transform: none; transition: opacity 0.2s linear, visibility 0s; }
-  .text-track, .side-nav-label, .side-nav-tick, .project-card, .project-card::after { transition: none; }
-}
-
-</style>
+    /* ══ 좁은 화면 ══ */
+    @media (max-width: 860px) {
+      .hero-body { grid-template-columns: minmax(0, 1fr); gap: var(--s-5); }
+    }
+    @media (max-width: 640px) {
+      .top-inner { gap: var(--s-4); }
+      .top-nav { display: none; }
+      .lang-toggle { margin-left: auto; }
+      .hero { padding: var(--s-7) 0 var(--s-6); }
+      .row { display: block; position: relative; padding-left: calc(8px + var(--s-3)); }
+      .row::before { position: absolute; left: 0; top: var(--s-1); }
+      .row-lead { display: none; }
+      .row-year, .row-name { margin-right: var(--s-2); white-space: normal; }
+      .row-year:empty { display: none; }
+      .row-desc { text-align: left; }
+      a.row::after { margin-left: var(--s-2); }
+      .cefr { grid-template-columns: max-content minmax(0, 1fr); }
+      .cefr-note { grid-column: 2; margin-top: calc(-1 * var(--s-2)); }
+      .cefr-axis-end { display: none; }
+      .social { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .social a:nth-child(3) { padding-left: 0; border-left: 0; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .slider-track { transition: none; }
+    }
+  </style>
 </head>
 
 <body>
 
-  <button type="button" class="lang-toggle" id="langToggle" aria-label="언어 바꾸기 / 言語の切り替え"><span data-l="ko">日本語</span><span data-l="ja">한국어</span></button>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="top-mark" href="/" aria-label="halvfjerde">halvfjerde</a>
+      <nav class="top-nav" aria-label="섹션 / セクション">
+        <a href="#about"><span data-l="ko">소개</span><span data-l="ja">紹介</span></a>
+        <a href="#work"><span data-l="ko">작업</span><span data-l="ja">作品</span></a>
+        <a href="#roles"><span data-l="ko">소속</span><span data-l="ja">所属</span></a>
+        <a href="#skills"><span data-l="ko">역량</span><span data-l="ja">スキル</span></a>
+        <a href="#contact"><span data-l="ko">연락</span><span data-l="ja">連絡</span></a>
+      </nav>
+      <button type="button" class="lang-toggle" id="langToggle" aria-label="언어 바꾸기 / 言語の切り替え"><span data-l="ko">日本語</span><span data-l="ja">한국어</span></button>
+    </div>
+  </header>
 
-  <nav class="side-nav" id="sideNav" aria-label="섹션 바로가기"></nav>
+  <main class="wrap">
 
-  <div class="scroll-container">
-    <div class="sticky-wrapper">
+    <!-- ── 첫 화면 ── -->
+    <section class="hero" aria-label="인사 / 挨拶">
+      <h1 class="hero-title"><span data-l="ko">안녕하세요!</span><span data-l="ja">こんにちは！</span> <span class="hero-wave">👋</span><br><span class="slider" aria-live="off"><span class="slider-track" id="name-track">
+          <span class="slider-item"><span data-l="ko">저는 <span class="name">삼쩌모</span></span><span data-l="ja">私は<span class="name">和泉流希</span></span></span>
+          <span class="slider-item name">halvfjerde</span>
+          <span class="slider-item"><span data-l="ko">저는 <span class="name">송지후</span></span><span data-l="ja">私は<span class="name">삼쩌모</span></span></span>
+        </span></span><span data-l="ko">입니다!</span><span data-l="ja">です！</span></h1>
+      <p class="hero-motto" data-l="ko"><b>넓고 깊게</b>를 추구하다.</p>
+      <p class="hero-motto" data-l="ja"><b>広く深く</b>を求めて。</p>
 
-      <div class="content-layer" id="step-1">
-        <h1 class="page-title"><span data-l="ko">안녕하세요!</span><span data-l="ja">こんにちは！</span> 👋<br><span class="text-slider">
-      <span class="text-track" id="name-track">
-        <span class="slide-item"><span data-l="ko">저는 <span class="main-text">삼쩌모</span></span><span data-l="ja">私は<span class="main-text">和泉流希</span></span></span>
-        <span class="main-text slide-item">halvfjerde</span>
-        <span class="slide-item"><span data-l="ko">저는 <span class="main-text">송지후</span></span><span data-l="ja">私は<span class="main-text">삼쩌모</span></span></span>
-      </span>
-    </span><span data-l="ko">입니다!</span><span data-l="ja">です！</span></h1>
-        <h3 data-l="ko"><span style="white-space: nowrap;"><span class="accent-text">넓고 깊게</span>를 추구하다.</span></h3>
-        <h3 data-l="ja"><span style="white-space: nowrap;"><span class="accent-text">広く深く</span>を求めて。</span></h3>
-      </div>
-
-      <div class="content-layer" id="step-2">
-        <h1><span data-l="ko">저에 대하여</span><span data-l="ja">私について</span></h1>
-        <div class="facts" data-l="ko">
-          <span class="facts-k">출생</span><span class="facts-v">2010년 4월 3일, 경기도 성남시</span>
-          <span class="facts-k">국적</span><span class="facts-v">대한민국</span>
-          <span class="facts-k">성별·지향</span><span class="facts-v">남성, 범성애자</span>
-          <span class="facts-k">신체</span><span class="facts-v">171 cm, 45 kg</span>
-          <span class="facts-k">상징색</span><span class="facts-v"><span class="swatch" style="background:#81B11F"></span>유록색 <small>#81B11F</small></span>
-        </div>
-        <div class="facts" data-l="ja">
-          <span class="facts-k">生まれ</span><span class="facts-v">2010年4月3日、京畿道城南市</span>
-          <span class="facts-k">国籍</span><span class="facts-v">大韓民国</span>
-          <span class="facts-k">性別・指向</span><span class="facts-v">男性、汎性愛者</span>
-          <span class="facts-k">身体</span><span class="facts-v">171 cm、45 kg</span>
-          <span class="facts-k">象徴色</span><span class="facts-v"><span class="swatch" style="background:#81B11F"></span>柳緑色 <small>#81B11F</small></span>
-        </div>
+      <div class="hero-body">
         <p data-l="ko">현재 경기도의 한 외국어고등학교에 재학 중인 학생입니다. 창작과 언어, 개발 등 후술할 여러 분야에 관심을 두고 활동하고 있습니다.</p>
         <p data-l="ja">いまは京畿道のとある外国語高校に通う学生です。創作や言語、開発など、このあと紹介するいろいろな分野に関心を持って活動しています。</p>
-      </div>
-
-      <div class="content-layer" id="step-3">
-        <h1><span data-l="ko">여러 이름</span><span data-l="ja">いくつもの名前</span></h1>
-        <div class="facts" data-l="ko">
-          <span class="facts-k">본명</span><span class="facts-v">송지후 <small>(宋智厚)</small></span>
-          <span class="facts-k">영어</span><span class="facts-v">Owen <small>(오웬)</small></span>
-          <span class="facts-k">일본어</span><span class="facts-v">和泉流希 <small>(이즈미 루키)</small></span>
-          <span class="facts-k">호</span><span class="facts-v">유천 <small>(流泉)</small></span>
-          <span class="facts-k">차샤</span><span class="facts-v">lýiten tómoc</span>
+        <div class="hero-now">
+          <span class="hero-now-k"><span data-l="ko">2026년 11월</span><span data-l="ja">2026年11月</span></span>
+          <p data-l="ko">작은 출판사 <a href="https://l.halv.kr/" target="_blank" rel="noopener">유천서적편집소</a>를 세워, 철도를 중심으로 항공·해운·고속버스까지 한 권에 담은 『월간휴대시각표』를 매달 펴내고 있습니다.</p>
+          <p data-l="ja">小さな出版社<a href="https://l.halv.kr/" target="_blank" rel="noopener">流泉書籍編集所</a>（유천서적편집소）を立ち上げ、鉄道を中心に航空・海運・高速バスまで一冊にまとめた『月刊携帯時刻表』を毎月発行しています。</p>
         </div>
-        <div class="facts" data-l="ja">
-          <span class="facts-k">本名</span><span class="facts-v">송지후 <small>（宋智厚、ソン・ジフ）</small></span>
-          <span class="facts-k">英語</span><span class="facts-v">Owen</span>
-          <span class="facts-k">日本語</span><span class="facts-v">和泉流希 <small>（いずみ るき）</small></span>
-          <span class="facts-k">号</span><span class="facts-v">流泉 <small>（ユチョン）</small></span>
-          <span class="facts-k">チャシャ</span><span class="facts-v">lýiten tómoc</span>
+      </div>
+    </section>
+
+    <!-- ── 소개 ── -->
+    <section class="sec" id="about">
+      <div class="sec-head"><h2 class="sec-title"><span data-l="ko">소개</span><span data-l="ja">紹介</span></h2></div>
+      <div class="sec-body">
+
+        <div class="group">
+          <dl class="facts" data-l="ko">
+            <dt>출생</dt><dd>2010년 4월 3일, 경기도 성남시</dd>
+            <dt>국적</dt><dd>대한민국</dd>
+            <dt>성별·지향</dt><dd>남성, 범성애자</dd>
+            <dt>신체</dt><dd>171 cm, 45 kg</dd>
+            <dt>상징색</dt><dd><span class="swatch"></span>유록색 <small>#81B11F</small></dd>
+          </dl>
+          <dl class="facts" data-l="ja">
+            <dt>生まれ</dt><dd>2010年4月3日、京畿道城南市</dd>
+            <dt>国籍</dt><dd>大韓民国</dd>
+            <dt>性別・指向</dt><dd>男性、汎性愛者</dd>
+            <dt>身体</dt><dd>171 cm、45 kg</dd>
+            <dt>象徴色</dt><dd><span class="swatch"></span>柳緑色 <small>#81B11F</small></dd>
+          </dl>
         </div>
-        <p data-l="ko">호 유천은 흐르는 샘물처럼 맑고 진실되되, 과거에 갇히지 않고 멈추지 않는 삶을 살자는 뜻으로 지었습니다.</p>
-        <p data-l="ja">号の流泉には、流れる泉のように澄んで偽りなく、それでいて過去に囚われず止まらない人生を生きよう、という意味を込めました。</p>
-        <p data-l="ko">온라인에서 부르실 때는 닉네임 ‘쩌모’나 ‘<span class="accent-text">삼쩌모</span>’라고 부르시면 됩니다!</p>
-        <p data-l="ja">オンラインでは、ニックネームの「쩌모<small>（チョモ）</small>」や「<span class="accent-text">삼쩌모</span><small>（サムチョモ）</small>」で呼んでください！</p>
-      </div>
 
-      <div class="content-layer" id="step-4">
-        <h1><span data-l="ko">관심을 두는 것</span><span data-l="ja">関心のあること</span></h1>
-        <p data-l="ko"><span class="accent-text">언어학</span> /
-            <span class="accent-text">도시학</span> / <span class="accent-text">사회학</span> / <span class="accent-text">수학</span> /
-            <span class="accent-text">지구과학</span> ...</p>
-        <p data-l="ja"><span class="accent-text">言語学</span> /
-            <span class="accent-text">都市学</span> / <span class="accent-text">社会学</span> / <span class="accent-text">数学</span> /
-            <span class="accent-text">地球科学</span> ...</p>
-        <p data-l="ko">‘넓고 깊게’를 추구합니다. 새로운 분야를 접하는 것도 좋아하고, 한 번 관심을 가진 것은 가능한 한 깊이 이해해 보고 싶어 해 배우는 과정 자체를 즐기는 편입니다.</p>
-        <p data-l="ja">「広く深く」を大事にしています。新しい分野に触れるのも好きですし、一度関心を持ったことはできるだけ深く理解したくなるので、学ぶ過程そのものを楽しむほうです。</p>
-
-        <p data-l="ko">학문적으로는 문리과, 사회, 공학에 걸쳐 여러 분야에 관심이 있습니다만 아직은 아주 많은 지식을 가지고 있는 것은 아닙니다.</p>
-        <p data-l="ja">学問では文理・社会・工学にまたがっていろいろな分野に関心がありますが、まだそれほど多くの知識があるわけではありません。</p>
-
-        <p data-l="ko"><span class="accent-text">창작</span> / <span class="accent-text">프로그래밍</span> /
-        <span class="accent-text">디자인</span> / <span class="accent-text">사진</span> /
-        <span class="accent-text">그림</span> / <span class="accent-text">만년필</span> / <span class="accent-text">마작</span> ...</p>
-        <p data-l="ja"><span class="accent-text">創作</span> / <span class="accent-text">プログラミング</span> /
-        <span class="accent-text">デザイン</span> / <span class="accent-text">写真</span> /
-        <span class="accent-text">絵</span> / <span class="accent-text">万年筆</span> / <span class="accent-text">麻雀</span> ...</p>
-
-        <p data-l="ko">한편 여러 취미가 있습니다. 오래 갈 취미는 아주 오래 가고, 금방 사라질 취미는 며칠도 안 가는 편이라, 이곳에는 꽤나 오래 가고 있는 취미를 적어두었습니다.</p>
-        <p data-l="ja">趣味もいろいろあります。続く趣味はとても長く続き、すぐ飽きる趣味は数日ももたないほうなので、ここにはかなり長く続いている趣味を書いておきました。</p>
-
-      </div>
-
-      <div class="content-layer" id="step-5">
-        <h1><span data-l="ko">몸담은 곳</span><span data-l="ja">所属</span></h1>
-        <p data-l="ko">2026년 11월에 작은 출판사 <span class="accent-text">유천서적편집소</span>를 세워, 철도를 중심으로 항공·해운·고속버스까지 한 권에 담은 『월간휴대시각표』를 매달 펴내고 있습니다.</p>
-        <p data-l="ja">2026年11月に小さな出版社<span class="accent-text">流泉書籍編集所</span>（유천서적편집소）を立ち上げ、鉄道を中心に航空・海運・高速バスまで一冊にまとめた『月刊携帯時刻表』を毎月発行しています。</p>
-  <div class="project-grid">
-    <a href="https://l.halv.kr/" target="_blank" class="project-card">
-      <div class="project-icon">📚</div>
-      <div class="project-info">
-        <span class="project-title"><span data-l="ko">유천서적편집소</span><span data-l="ja">流泉書籍編集所 <small>유천서적편집소</small></span></span>
-        <span class="project-desc"><span data-l="ko">대표 · 발행인 · 편집인 (2026~)</span><span data-l="ja">代表・発行人・編集人（2026〜）</span></span>
-      </div>
-    </a>
-    <a href="https://w.halv.kr/쩌모위키" target="_blank" class="project-card">
-      <img src="images/icons/wiki.png" alt="icon" class="project-icon">
-      <div class="project-info">
-        <span class="project-title"><span data-l="ko">쩌모위키</span><span data-l="ja">チョモウィキ <small>쩌모위키</small></span></span>
-        <span class="project-desc"><span data-l="ko">설립자 · 사무관 (2025~)</span><span data-l="ja">設立者・ビューロクラット（2025〜）</span></span>
-      </div>
-    </a>
-    <div class="project-card">
-      <div class="project-icon">🌱</div>
-      <div class="project-info">
-        <span class="project-title"><span data-l="ko">녹색당</span><span data-l="ja">緑色党 <small>녹색당</small></span></span>
-        <span class="project-desc"><span data-l="ko">소속 정당</span><span data-l="ja">所属政党</span></span>
-      </div>
-    </div>
-  </div>
-      </div>
-
-  <div class="content-layer" id="step-6">
-  <h1><span data-l="ko">제작한 것</span><span data-l="ja">作ったもの</span></h1>
-  <div class="project-grid">
-    <a href="https://w.halv.kr/" target="_blank" class="project-card">
-      <img src="images/icons/wiki.png" alt="icon" class="project-icon">
-      <div class="project-info">
-        <span class="project-title"><span data-l="ko">쩌모위키</span><span data-l="ja">チョモウィキ <small>쩌모위키</small></span></span>
-        <span class="project-desc"><span data-l="ko">소규모 창작 위키</span><span data-l="ja">小規模な創作ウィキ</span></span>
-      </div>
-    </a>
-    <a href="https://w.halv.kr/Vierthalb" target="_blank" class="project-card">
-      <img src="images/icons/vierthalb.png" alt="icon" class="project-icon">
-      <div class="project-info">
-        <span class="project-title">Vierthalb <small>피어탈브</small></span>
-        <span class="project-desc"><span data-l="ko">미디어위키 테마</span><span data-l="ja">MediaWikiのテーマ</span></span>
-      </div>
-    </a>
-    <a href="/curlybrace/" target="_blank" class="project-card">
-      <img src="images/icons/curlybrace.png" alt="icon" class="project-icon">
-      <div class="project-info">
-        <span class="project-title">CurlyBrace <small>컬리브레이스</small></span>
-        <span class="project-desc"><span data-l="ko">웹 마크다운·LaTeX 편집기</span><span data-l="ja">ウェブのMarkdown・LaTeXエディタ</span></span>
-      </div>
-    </a>
-    <a href="https://b.halv.kr" target="_blank" class="project-card">
-      <div class="project-icon">💬</div>
-      <div class="project-info">
-        <span class="project-title">blóγue <small>블로구</small></span>
-        <span class="project-desc"><span data-l="ko">개인 블로그</span><span data-l="ja">個人ブログ</span></span>
-      </div>
-    </a>
-    <a href="https://d.halv.kr" target="_blank" class="project-card">
-      <div class="project-icon">📗</div>
-      <div class="project-info">
-        <span class="project-title"><span data-l="ko">인공어 사전</span><span data-l="ja">人工言語辞典</span></span>
-        <span class="project-desc"><span data-l="ko">개인 인공어 사전</span><span data-l="ja">個人の人工言語辞典</span></span>
-      </div>
-    </a>
-    <a href="https://g.halv.kr/ilodici" target="_blank" class="project-card">
-      <div class="project-icon">🃏</div>
-      <div class="project-info">
-        <span class="project-title">ilódici <small>일로디스</small></span>
-        <span class="project-desc"><span data-l="ko">차샤-하제크 문화의 카드 게임</span><span data-l="ja">チャシャ-하제크文化のカードゲーム</span></span>
-      </div>
-    </a>
-  </div>
-</div>
-
-      <div class="content-layer" id="step-7">
-        <h1><span data-l="ko">설계한 것</span><span data-l="ja">設計したもの</span></h1>
-        <p data-l="ko">손에 닿는 도구도 직접 설계합니다. 키보드는 회로 기판과 케이스부터, 배열은 말뭉치로 운지 비용을 따져 가며 만들었습니다.</p>
-        <p data-l="ja">手で触れる道具も自分で設計しています。キーボードは基板とケースから、配列はコーパスで運指コストを測りながら作りました。</p>
-  <div class="project-grid">
-    <a href="https://w.halv.kr/카르니셀레체" target="_blank" class="project-card">
-      <div class="project-icon">⌨️</div>
-      <div class="project-info">
-        <span class="project-title">cuarniceléte <small>카르니셀레체</small></span>
-        <span class="project-desc"><span data-l="ko">36키 무선 기계식 키보드</span><span data-l="ja">36キーのワイヤレスメカニカルキーボード</span></span>
-      </div>
-    </a>
-    <a href="https://w.halv.kr/イズミ30×3" target="_blank" class="project-card">
-      <div class="project-icon">🔣</div>
-      <div class="project-info">
-        <span class="project-title">イズミ30×3</span>
-        <span class="project-desc"><span data-l="ko">문자 키 30개로 치는 일본어 가나 배열</span><span data-l="ja">文字キー30個で打つ日本語の仮名配列</span></span>
-      </div>
-    </a>
-  </div>
-      </div>
-
-      <div class="content-layer" id="step-8">
-        <h1><span data-l="ko">구사하는 언어</span><span data-l="ja">話せる言語</span></h1>
-        <div class="facts" data-l="ko">
-          <span class="facts-k">한국어</span><span class="facts-v">C2 · 모어</span>
-          <span class="facts-k">영어</span><span class="facts-v">C1 · TOEFL iBT 105점</span>
-          <span class="facts-k">관화</span><span class="facts-v">B1 · HSK 3급</span>
-          <span class="facts-k">일본어</span><span class="facts-v">A2</span>
+        <div class="group">
+          <h3 class="group-title"><span data-l="ko">이름</span><span data-l="ja">名前</span></h3>
+          <dl class="facts" data-l="ko">
+            <dt>본명</dt><dd>송지후 <small>(宋智厚)</small></dd>
+            <dt>영어</dt><dd>Owen <small>(오웬)</small></dd>
+            <dt>일본어</dt><dd>和泉流希 <small>(이즈미 루키)</small></dd>
+            <dt>차샤</dt><dd>лютєн томос</dd>
+            <dt>호</dt><dd>유천 <small>(流泉)</small></dd>
+          </dl>
+          <dl class="facts" data-l="ja">
+            <dt>本名</dt><dd>송지후 <small>（宋智厚、ソン・ジフ）</small></dd>
+            <dt>英語</dt><dd>Owen</dd>
+            <dt>日本語</dt><dd>和泉流希 <small>（いずみ るき）</small></dd>
+            <dt>チャシャ</dt><dd>лютєн томос</dd>
+            <dt>号</dt><dd>流泉 <small>（ユチョン）</small></dd>
+          </dl>
+          <p data-l="ko">호 유천은 흐르는 샘물처럼 맑고 진실되되, 과거에 갇히지 않고 멈추지 않는 삶을 살자는 뜻으로 지었습니다.</p>
+          <p data-l="ja">号の流泉には、流れる泉のように澄んで偽りなく、それでいて過去に囚われず止まらない人生を生きよう、という意味を込めました。</p>
+          <p data-l="ko">온라인에서 부르실 때는 닉네임 ‘쩌모’나 ‘<b class="inline-name">삼쩌모</b>’라고 부르시면 됩니다!</p>
+          <p data-l="ja">オンラインでは、ニックネームの「쩌모<small>（チョモ）</small>」や「<b class="inline-name">삼쩌모</b><small>（サムチョモ）</small>」で呼んでください！</p>
         </div>
-        <div class="facts" data-l="ja">
-          <span class="facts-k">韓国語</span><span class="facts-v">C2・母語</span>
-          <span class="facts-k">英語</span><span class="facts-v">C1・TOEFL iBT 105点</span>
-          <span class="facts-k">中国語</span><span class="facts-v">B1・HSK 3級</span>
-          <span class="facts-k">日本語</span><span class="facts-v">A2</span>
+
+        <div class="group">
+          <h3 class="group-title"><span data-l="ko">관심사</span><span data-l="ja">関心</span></h3>
+          <ul class="tags" data-l="ko"><li>언어학</li><li>도시학</li><li>사회학</li><li>수학</li><li>지구과학</li><li class="more">…</li></ul>
+          <ul class="tags" data-l="ja"><li>言語学</li><li>都市学</li><li>社会学</li><li>数学</li><li>地球科学</li><li class="more">…</li></ul>
+          <p data-l="ko">‘넓고 깊게’를 추구합니다. 새로운 분야를 접하는 것도 좋아하고, 한 번 관심을 가진 것은 가능한 한 깊이 이해해 보고 싶어 해 배우는 과정 자체를 즐기는 편입니다.</p>
+          <p data-l="ja">「広く深く」を大事にしています。新しい分野に触れるのも好きですし、一度関心を持ったことはできるだけ深く理解したくなるので、学ぶ過程そのものを楽しむほうです。</p>
+          <p data-l="ko">학문적으로는 문리과, 사회, 공학에 걸쳐 여러 분야에 관심이 있습니다만 아직은 아주 많은 지식을 가지고 있는 것은 아닙니다.</p>
+          <p data-l="ja">学問では文理・社会・工学にまたがっていろいろな分野に関心がありますが、まだそれほど多くの知識があるわけではありません。</p>
+          <ul class="tags" data-l="ko"><li>창작</li><li>프로그래밍</li><li>디자인</li><li>사진</li><li>그림</li><li>만년필</li><li>마작</li><li class="more">…</li></ul>
+          <ul class="tags" data-l="ja"><li>創作</li><li>プログラミング</li><li>デザイン</li><li>写真</li><li>絵</li><li>万年筆</li><li>麻雀</li><li class="more">…</li></ul>
+          <p data-l="ko">한편 여러 취미가 있습니다. 오래 갈 취미는 아주 오래 가고, 금방 사라질 취미는 며칠도 안 가는 편이라, 이곳에는 꽤나 오래 가고 있는 취미를 적어두었습니다.</p>
+          <p data-l="ja">趣味もいろいろあります。続く趣味はとても長く続き、すぐ飽きる趣味は数日ももたないほうなので、ここにはかなり長く続いている趣味を書いておきました。</p>
         </div>
-        <p data-l="ko">영어는 영국식 발음과 표기를 좋아합니다. 공인 성적이 없는 언어는 스스로 가늠한 수준입니다.</p>
-        <p data-l="ja">英語はイギリス式の発音と綴りが好みです。公式な成績がない言語のレベルは自己評価です。</p>
-      </div>
 
-      <div class="content-layer" id="step-9">
-        <h1><span data-l="ko">제작하는 언어</span><span data-l="ja">作っている言語</span></h1>
-  <div class="project-grid">
-    <a href="https://w.halv.kr/차샤" target="_blank" class="project-card">
-      <div class="project-icon">🀄️</div>
-      <div class="project-info">
-        <span class="project-title">trácaic <small data-l="ko">차샤</small><small data-l="ja">チャシャ</small></span>
-        <span class="project-desc"><span data-l="ko">인공어 #8 (2022~) · 차샤-하제크 문화의 근간</span><span data-l="ja">人工言語 #8（2022〜）・チャシャ-하제크文化の根幹</span></span>
-      </div>
-    </a>
-    <a href="https://w.halv.kr/동안어" target="_blank" class="project-card">
-      <div class="project-icon">🏝️</div>
-      <div class="project-info">
-        <span class="project-title">同安語 <small>동안어</small></span>
-        <span class="project-desc"><span data-l="ko">인공어 #15 · 동안도의 한국어족 언어</span><span data-l="ja">人工言語 #15・동안도の韓国語族の言語</span></span>
-      </div>
-    </a>
-    <a href="https://w.halv.kr/하다어" target="_blank" class="project-card">
-      <div class="project-icon">🔤</div>
-      <div class="project-info">
-        <span class="project-title">하다어</span>
-        <span class="project-desc"><span data-l="ko">인공어 #16 · 스치와 함께 만든 언어</span><span data-l="ja">人工言語 #16・スチーさんと一緒に作った言語</span></span>
-      </div>
-    </a>
-    <a href="https://w.halv.kr/회밀어" target="_blank" class="project-card">
-      <div class="project-icon">⭐️</div>
-      <div class="project-info">
-        <span class="project-title">Ӫмирэся <small>회밀어</small></span>
-        <span class="project-desc"><span data-l="ko">인공어 #17 (2026~)</span><span data-l="ja">人工言語 #17（2026〜）</span></span>
-      </div>
-    </a>
-  </div>
-      </div>
+        <div class="group">
+          <h3 class="group-title"><span data-l="ko">캐릭터</span><span data-l="ja">キャラクター</span></h3>
+          <div class="index">
+            <a class="row" style="--h: 7" href="/jun/" target="_blank" rel="noopener">
+              <span class="row-name">JUN: 純 <small><span data-l="ko">쥰</span><span data-l="ja">じゅん</span></small></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">시라타마 고양이 퍼소나</span><span data-l="ja">白玉ねこのペルソナ</span></span>
+            </a>
+            <a class="row" style="--h: 60" href="https://w.halv.kr/신유천" target="_blank" rel="noopener">
+              <span class="row-name"><span data-l="ko">신유천</span><span data-l="ja">申流泉</span></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">바샤의 오너 캐릭터</span><span data-l="ja">バシャーのオーナーキャラ</span></span>
+            </a>
+            <a class="row" style="--h: 5" href="https://w.halv.kr/소세 (캐릭터)" target="_blank" rel="noopener">
+              <span class="row-name">소세</span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">오너 캐릭터</span><span data-l="ja">オーナーキャラクター</span></span>
+            </a>
+          </div>
+        </div>
 
-      <div class="content-layer" id="step-10">
-        <h1><span data-l="ko">연재하는 세계</span><span data-l="ja">連載している世界</span></h1>
-  <div class="project-grid">
-    <a href="https://w.halv.kr/바샤" target="_blank" class="project-card">
-      <div class="project-icon">🌐</div>
-      <div class="project-info">
-        <span class="project-title"><span data-l="ko">바샤</span><span data-l="ja">バシャー</span></span>
-        <span class="project-desc"><span data-l="ko">가상세계 (2026~)</span><span data-l="ja">架空世界（2026〜）</span></span>
       </div>
-    </a>
-    <a href="https://w.halv.kr/맑은 빛으로" target="_blank" class="project-card">
-      <img src="images/icons/tcl.png" alt="icon" class="project-icon">
-      <div class="project-info">
-        <span class="project-title"><span data-l="ko">맑은 빛으로</span><span data-l="ja">晴れやかな光とともに</span></span>
-        <span class="project-desc"><span data-l="ko">합작 가상도시 (2024~) · Project 晴光 연재</span><span data-l="ja">合作の架空都市（2024〜）・Project 晴光を連載</span></span>
-      </div>
-    </a>
-    <a href="https://w.halv.kr/대력계" target="_blank" class="project-card">
-      <div class="project-icon">📜</div>
-      <div class="project-info">
-        <span class="project-title"><span data-l="ko">대력계</span><span data-l="ja">代歷界</span></span>
-        <span class="project-desc"><span data-l="ko">대체역사 (2025~)</span><span data-l="ja">代替歴史（2025〜）</span></span>
-      </div>
-    </a>
-    <a href="https://w.halv.kr/금빛 독수리 속 황혼" target="_blank" class="project-card">
-      <div class="project-icon">🦅</div>
-      <div class="project-info">
-        <span class="project-title"><span data-l="ko">금빛 독수리 속 황혼</span><span data-l="ja">金色の鷲の中の黄昏</span></span>
-        <span class="project-desc"><span data-l="ko">대력계 · 러일전쟁에서 러시아가 이겼다면?</span><span data-l="ja">代歷界・日露戦争でロシアが勝っていたら？</span></span>
-      </div>
-    </a>
-    <a href="https://w.halv.kr/雪原の彼方" target="_blank" class="project-card">
-      <div class="project-icon">❄️</div>
-      <div class="project-info">
-        <span class="project-title">雪原の彼方</span>
-        <span class="project-desc"><span data-l="ko">대력계 · 중단편</span><span data-l="ja">代歷界・中短編</span></span>
-      </div>
-    </a>
-  </div>
-      </div>
+    </section>
 
-      <div class="content-layer" id="step-11">
-        <h1><span data-l="ko">다른 모습</span><span data-l="ja">別の顔</span></h1>
-  <div class="project-grid">
-    <a href="/jun/" target="_blank" class="project-card">
-      <div class="project-icon">🍡</div>
-      <div class="project-info">
-        <span class="project-title">JUN: 純 <small><span data-l="ko">쥰</span><span data-l="ja">じゅん</span></small></span>
-        <span class="project-desc"><span data-l="ko">시라타마 고양이 콘셉트 퍼소나</span><span data-l="ja">白玉ねこがコンセプトのペルソナ</span></span>
-      </div>
-    </a>
-    <a href="https://w.halv.kr/신유천" target="_blank" class="project-card">
-      <div class="project-icon letter" style="background:#D38235">유</div>
-      <div class="project-info">
-        <span class="project-title"><span data-l="ko">신유천</span><span data-l="ja">申流泉</span></span>
-        <span class="project-desc"><span data-l="ko">바샤 세계 안의 오너 캐릭터</span><span data-l="ja">バシャーの世界でのオーナーキャラクター</span></span>
-      </div>
-    </a>
-    <a href="https://w.halv.kr/소세 (캐릭터)" target="_blank" class="project-card">
-      <div class="project-icon letter" style="background:#81B11F">소</div>
-      <div class="project-info">
-        <span class="project-title">소세</span>
-        <span class="project-desc"><span data-l="ko">세계관 없이 두루 쓰는 오너 캐릭터</span><span data-l="ja">世界観に属さず広く使うオーナーキャラクター</span></span>
-      </div>
-    </a>
-  </div>
-      </div>
+    <!-- ── 작업 ── -->
+    <section class="sec" id="work">
+      <div class="sec-head"><h2 class="sec-title"><span data-l="ko">작업</span><span data-l="ja">作品</span></h2></div>
+      <div class="sec-body">
 
-      <div class="content-layer" id="step-12">
-        <h1><span data-l="ko">연락하기</span><span data-l="ja">連絡する</span></h1>
+        <div class="group">
+          <h3 class="group-title"><span data-l="ko">웹</span><span data-l="ja">ウェブ</span></h3>
+          <div class="index">
+            <a class="row" style="--h: 127" href="https://w.halv.kr/" target="_blank" rel="noopener">
+              <span class="row-name"><span data-l="ko">쩌모위키</span><span data-l="ja">チョモウィキ <small>쩌모위키</small></span></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">창작 위키</span><span data-l="ja">創作ウィキ</span></span>
+            </a>
+            <a class="row" style="--h: 40" href="https://w.halv.kr/Vierthalb" target="_blank" rel="noopener">
+              <span class="row-name">Vierthalb <small>피어탈브</small></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">미디어위키 테마</span><span data-l="ja">MediaWikiテーマ</span></span>
+            </a>
+            <a class="row" style="--h: 28" href="/curlybrace/" target="_blank" rel="noopener">
+              <span class="row-name">CurlyBrace <small>컬리브레이스</small></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">마크다운·LaTeX 편집기</span><span data-l="ja">Markdown・LaTeXエディタ</span></span>
+            </a>
+            <a class="row" style="--h: 141" href="https://b.halv.kr" target="_blank" rel="noopener">
+              <span class="row-name">blóγue <small>블로구</small></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">블로그</span><span data-l="ja">ブログ</span></span>
+            </a>
+            <a class="row" style="--h: 6" href="https://d.halv.kr" target="_blank" rel="noopener">
+              <span class="row-name"><span data-l="ko">인공어 사전</span><span data-l="ja">人工言語辞典</span></span><span class="row-lead"></span>
+            </a>
+            <a class="row" style="--h: 98" href="https://g.halv.kr/ilodici" target="_blank" rel="noopener">
+              <span class="row-name">ылодыс <small data-l="ko">일로디스</small><small data-l="ja">イロディス</small></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">카드 게임</span><span data-l="ja">カードゲーム</span></span>
+            </a>
+            <a class="row" style="--h: 212" href="/rsvp/" target="_blank" rel="noopener">
+              <span class="row-name"><span data-l="ko">RSVP 리더</span><span data-l="ja">RSVPリーダー</span></span><span class="row-lead"></span>
+            </a>
+            <a class="row" style="--h: 247" href="https://y.halv.kr/" target="_blank" rel="noopener">
+              <span class="row-name">유셰레카수도학원</span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">대학 콘셉트 디스코드 서버</span><span data-l="ja">大学がコンセプトのDiscordサーバー</span></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3 class="group-title"><span data-l="ko">입력</span><span data-l="ja">入力</span></h3>
+          <div class="index">
+            <a class="row" style="--h: 124" href="https://w.halv.kr/카르니셀레체" target="_blank" rel="noopener">
+              <span class="row-name">cuarniceléte <small>카르니셀레체</small></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">36키 무선 키보드</span><span data-l="ja">36キーのワイヤレスキーボード</span></span>
+            </a>
+            <a class="row" style="--h: 124" href="https://w.halv.kr/イズミ30×3" target="_blank" rel="noopener">
+              <span class="row-name">イズミ30×3</span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">일본어 가나 배열</span><span data-l="ja">仮名配列</span></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3 class="group-title"><span data-l="ko">인공어</span><span data-l="ja">人工言語</span></h3>
+          <div class="index">
+            <a class="row" style="--h: 6" href="https://w.halv.kr/차샤" target="_blank" rel="noopener">
+              <span class="row-name">часяс <small data-l="ko">차샤</small><small data-l="ja">チャシャ</small></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">#8, 2022–</span><span data-l="ja">#8、2022–</span></span>
+            </a>
+            <a class="row" style="--h: 259" href="https://w.halv.kr/동안어" target="_blank" rel="noopener">
+              <span class="row-name">同安語 <small>동안어</small></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">#15, 한국어족</span><span data-l="ja">#15、韓国語族</span></span>
+            </a>
+            <!-- 회색(#808080)은 색상이 없으므로 채도를 0 으로 둔다 -->
+            <a class="row" style="--h: 0; --row-c: 0" href="https://w.halv.kr/하다어" target="_blank" rel="noopener">
+              <span class="row-name">하다어</span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">#16, 스치와 공동 제작</span><span data-l="ja">#16、スチーさんと共作</span></span>
+            </a>
+            <a class="row" style="--h: 127" href="https://w.halv.kr/회밀어" target="_blank" rel="noopener">
+              <span class="row-name">Ӫмирэся <small>회밀어</small></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">#17, 2026–</span><span data-l="ja">#17、2026–</span></span>
+            </a>
+          </div>
+        </div>
+
+        <div class="group">
+          <h3 class="group-title"><span data-l="ko">세계관</span><span data-l="ja">世界観</span></h3>
+          <div class="index">
+            <a class="row" style="--h: 7" href="https://w.halv.kr/바샤" target="_blank" rel="noopener">
+              <span class="row-name"><span data-l="ko">바샤</span><span data-l="ja">バシャー</span></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">가상세계, 2026–</span><span data-l="ja">架空世界、2026–</span></span>
+            </a>
+            <a class="row" style="--h: 250" href="https://w.halv.kr/맑은 빛으로" target="_blank" rel="noopener">
+              <span class="row-name"><span data-l="ko">맑은 빛으로</span><span data-l="ja">晴れやかな光とともに</span></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">합작 가상도시, 2024–</span><span data-l="ja">合作の架空都市、2024–</span></span>
+            </a>
+            <a class="row" style="--h: 154" href="https://w.halv.kr/대력계" target="_blank" rel="noopener">
+              <span class="row-name"><span data-l="ko">대력계</span><span data-l="ja">代歷界</span></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">대체역사, 2025–</span><span data-l="ja">代替歴史、2025–</span></span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ── 소속 ── -->
+    <section class="sec" id="roles">
+      <div class="sec-head"><h2 class="sec-title"><span data-l="ko">소속</span><span data-l="ja">所属</span></h2></div>
+      <div class="sec-body">
+        <div class="index">
+          <a class="row" style="--h: 128" href="https://l.halv.kr/" target="_blank" rel="noopener">
+            <span class="row-year">2026–</span>
+            <span class="row-name"><span data-l="ko">유천서적편집소</span><span data-l="ja">流泉書籍編集所 <small>유천서적편집소</small></span></span><span class="row-lead"></span>
+            <span class="row-desc"><span data-l="ko">대표</span><span data-l="ja">代表</span></span>
+          </a>
+          <a class="row" style="--h: 127" href="https://w.halv.kr/쩌모위키" target="_blank" rel="noopener">
+            <span class="row-year">2025–</span>
+            <span class="row-name"><span data-l="ko">쩌모위키</span><span data-l="ja">チョモウィキ <small>쩌모위키</small></span></span><span class="row-lead"></span>
+            <span class="row-desc"><span data-l="ko">설립자</span><span data-l="ja">設立者</span></span>
+          </a>
+          <div class="row" style="--h: 137">
+            <span class="row-year"></span>
+            <span class="row-name"><span data-l="ko">녹색당</span><span data-l="ja">緑色党 <small>녹색당</small></span></span><span class="row-lead"></span>
+            <span class="row-desc"><span data-l="ko">당원</span><span data-l="ja">党員</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 역량 ── -->
+    <section class="sec" id="skills">
+      <div class="sec-head"><h2 class="sec-title"><span data-l="ko">역량</span><span data-l="ja">スキル</span></h2></div>
+      <div class="sec-body">
+        <div class="group">
+          <h3 class="group-title"><span data-l="ko">언어</span><span data-l="ja">言語</span></h3>
+          <div class="cefr">
+            <span class="cefr-axis-pad" aria-hidden="true"></span>
+            <div class="cefr-scale cefr-axis" aria-hidden="true"><span>A1</span><span>A2</span><span>B1</span><span>B2</span><span>C1</span><span>C2</span></div>
+            <span class="cefr-axis-end" aria-hidden="true"></span>
+
+            <span class="cefr-lang"><span data-l="ko">한국어</span><span data-l="ja">韓国語</span></span>
+            <div class="cefr-scale" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+            <span class="cefr-note"><b>C2</b><span data-l="ko">모어</span><span data-l="ja">母語</span></span>
+
+            <span class="cefr-lang"><span data-l="ko">영어</span><span data-l="ja">英語</span></span>
+            <div class="cefr-scale" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i></i></div>
+            <span class="cefr-note"><b>C1</b>TOEFL iBT <span data-l="ko">105점</span><span data-l="ja">105点</span></span>
+
+            <span class="cefr-lang"><span data-l="ko">관화</span><span data-l="ja">中国語</span></span>
+            <div class="cefr-scale" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i><i></i></div>
+            <span class="cefr-note"><b>B1</b>HSK <span data-l="ko">3급</span><span data-l="ja">3級</span></span>
+
+            <span class="cefr-lang"><span data-l="ko">일본어</span><span data-l="ja">日本語</span></span>
+            <div class="cefr-scale" aria-hidden="true"><i class="on"></i><i class="on"></i><i></i><i></i><i></i><i></i></div>
+            <span class="cefr-note"><b>A2</b></span>
+          </div>
+          <p class="note" data-l="ko">영어는 영국식 발음과 표기를 좋아합니다. 공인 성적이 없는 언어는 스스로 가늠한 수준입니다.</p>
+          <p class="note" data-l="ja">英語はイギリス式の発音と綴りが好みです。公式な成績がない言語のレベルは自己評価です。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ── 연락 ── -->
+    <section class="sec" id="contact">
+      <div class="sec-head"><h2 class="sec-title"><span data-l="ko">연락</span><span data-l="ja">連絡</span></h2></div>
+      <div class="sec-body">
         <p data-l="ko">재밌어 보이는 게 있었다면 부담 없이 말을 걸어 주세요!</p>
         <p data-l="ja">気になるものがあったら、気軽に話しかけてください！</p>
-        <p style="margin-bottom: 1rem;"><span data-l="ko">상황에 따라 답장이 늦을 수 있습니다.</span><span data-l="ja">状況によっては返信が遅くなることがあります。</span></p>
-<div class="social-links">
-  <div class="social-items">
-    <a href="https://x.com/halvfjerde/" class="link-twitter social-links-service">Twitter</a>
-    <a href="https://x.com/halvfjerde/" class="social-links-id">halvfjerde</a>
-  </div>
-  <div class="sep">/</div>
-  <div class="social-items">
-    <a href="https://www.instagram.com/halv.kr/" class="link-instagram social-links-service">Instagram</a>
-    <a href="https://www.instagram.com/halv.kr/" class="social-links-id">halv.kr</a>
-  </div>
-  <div class="sep">/</div>
-  <div class="social-items">
-    <a href="https://discord.com/users/1185926173956505664/" class="link-discord social-links-service">Discord</a>
-    <a href="https://discord.com/users/1185926173956505664/" class="social-links-id">h.8.e</a>
-  </div>
-  <div class="sep">/</div>
-  <div class="social-items">
-    <a href="https://github.com/halvfjerde/" class="link-github social-links-service">GitHub</a>
-    <a href="https://github.com/halvfjerde/" class="social-links-id">halvfjerde</a>
-  </div>
-</div>
-        <p data-l="ko" style="margin-top: 1.4rem; font-size: 0.9rem;">더 자세한 이야기는 <a class="inline-link" href="https://w.halv.kr/사용자:삼쩌모" target="_blank">쩌모위키 사용자 문서</a>에 있습니다.</p>
-        <p data-l="ja" style="margin-top: 1.4rem; font-size: 0.9rem;">もっと詳しいことは<a class="inline-link" href="https://w.halv.kr/葉流泉" target="_blank">チョモウィキのユーザーページ</a>にあります。</p>
+        <div class="social">
+          <a href="https://x.com/halvfjerde/"><span class="social-service">Twitter</span><span class="social-id">halvfjerde</span></a>
+          <a href="https://www.instagram.com/halv.kr/"><span class="social-service">Instagram</span><span class="social-id">halv.kr</span></a>
+          <a href="https://discord.com/users/1185926173956505664/"><span class="social-service">Discord</span><span class="social-id">h.8.e</span></a>
+          <a href="https://github.com/halvfjerde/"><span class="social-service">GitHub</span><span class="social-id">halvfjerde</span></a>
+        </div>
+        <p class="note"><span data-l="ko">상황에 따라 답장이 늦을 수 있습니다.</span><span data-l="ja">状況によっては返信が遅くなることがあります。</span></p>
+        <p data-l="ko">더 자세한 이야기는 <a class="inline-link" href="https://w.halv.kr/사용자:삼쩌모" target="_blank" rel="noopener">쩌모위키 사용자 문서</a>에 있습니다.</p>
+        <p data-l="ja">もっと詳しいことは<a class="inline-link" href="https://w.halv.kr/葉流泉" target="_blank" rel="noopener">チョモウィキのユーザーページ</a>にあります。</p>
       </div>
-    </div>
-  </div>
+    </section>
+
+  </main>
 
   <script>
     /* ── 언어 ── */
@@ -1002,107 +597,24 @@ p small, .facts small, .project-title small { color: var(--muted); font-weight: 
       document.documentElement.dataset.lang = lang;
       document.documentElement.lang = lang;
       if (save) { try { localStorage.setItem('halv-lang', lang); } catch (e) {} }
+      /* TypeSquare 는 보이는 글자만 받아 오므로, 언어를 바꾸면 다시 부른다 */
+      if (window.Ts && Ts.loadFont) Ts.loadFont();
     }
     langToggle.addEventListener('click', () => {
       setLang(document.documentElement.dataset.lang === 'ja' ? 'ko' : 'ja', true);
     });
 
+    /* ── 이름 슬라이더 ── */
     const track = document.getElementById('name-track');
-  let currentIndex = 0;
-
-  setInterval(() => {
-    currentIndex = (currentIndex + 1) % 3;
-    const offset = currentIndex * -1.6;   // .slide-item 높이 1.1em + 아래 여백 0.5em
-    track.style.transform = `translateY(${offset}em)`;
-  }, 2500);
-
-    const container = document.querySelector('.scroll-container');
-    const steps = document.querySelectorAll('.content-layer');
-
-    const navLabels = {
-      'step-1': ['인사', '挨拶'],
-      'step-2': ['소개', '紹介'],
-      'step-3': ['이름', '名前'],
-      'step-4': ['관심', '関心'],
-      'step-5': ['소속', '所属'],
-      'step-6': ['제작', '制作'],
-      'step-7': ['설계', '設計'],
-      'step-8': ['언어', '言語'],
-      'step-9': ['인공어', '人工言語'],
-      'step-10': ['연재', '連載'],
-      'step-11': ['모습', '別の顔'],
-      'step-12': ['연락', '連絡']
-    };
-
-    const sideNav = document.getElementById('sideNav');
-    const totalSteps = steps.length;
-    container.style.height = (totalSteps * 75 + 25) + 'vh';   // 장면 하나에 약 75vh
-
-    function addNavItem(id, onClick) {
-      const [ko, ja] = navLabels[id] || [id, id];
-
-      const item = document.createElement('button');
-      item.type = 'button';
-      item.className = 'side-nav-item';
-      item.setAttribute('aria-label', ko + ' / ' + ja);
-
-      const labelSpan = document.createElement('span');
-      labelSpan.className = 'side-nav-label';
-      labelSpan.innerHTML = '<span data-l="ko">' + ko + '</span><span data-l="ja">' + ja + '</span>';
-
-      const dot = document.createElement('span');
-      dot.className = 'side-nav-tick';
-
-      item.appendChild(labelSpan);
-      item.appendChild(dot);
-      item.addEventListener('click', onClick);
-      sideNav.appendChild(item);
+    const slides = track.children.length;
+    let current = 0;
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setInterval(() => {
+        current = (current + 1) % slides;
+        track.style.transform = `translateY(${current * -1.12}em)`;   /* .slider-item 높이 */
+      }, 2500);
     }
-
-    const navFill = document.createElement('span');
-    navFill.className = 'side-nav-fill';
-    sideNav.appendChild(navFill);
-
-    steps.forEach((step, index) => {
-      addNavItem(step.id, () => {
-        const height = container.offsetHeight - window.innerHeight;
-        const targetProgress = (index + 0.5) / totalSteps;
-        window.scrollTo({ top: targetProgress * height, behavior: 'smooth' });
-      });
-    });
-
-    const navItems = document.querySelectorAll('.side-nav-item');
-
-    function updateScroll() {
-      const scrollY = window.scrollY;
-      const height = container.offsetHeight - window.innerHeight;
-      const progress = height > 0 ? scrollY / height : 0;
-
-      steps.forEach((step, index) => {
-        const start = index / totalSteps;
-        const end = (index + 1) / totalSteps;
-        const isLast = index === totalSteps - 1;
-        const isActive = progress >= start && (progress < end || (isLast && progress <= 1));
-
-        if (isActive) {
-          step.classList.add('active');
-          step.classList.remove('exit');
-        } else if (progress >= end) {
-          step.classList.remove('active');
-          step.classList.add('exit');
-        } else {
-          step.classList.remove('active', 'exit');
-        }
-
-        navItems[index].classList.toggle('active', isActive);
-      });
-      sideNav.style.setProperty('--p', Math.min(1, Math.max(0, progress)).toFixed(4));
-    }
-
-    window.addEventListener('scroll', updateScroll);
-    window.addEventListener('load', updateScroll);
-</script>
-
+  </script>
 
 </body>
 </html>
