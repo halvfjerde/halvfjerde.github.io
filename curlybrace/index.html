@@ -211,6 +211,28 @@
         .preview-content img { max-width: 100%; border-radius: 4px; }
         .preview-content blockquote { border-left: 4px solid var(--accent-color); padding-left: 1rem; color: var(--text-secondary); font-style: italic; }
 
+        .preview-content table {
+            display: block;
+            width: max-content;
+            max-width: 100%;
+            overflow-x: auto;
+            border-collapse: collapse;
+            margin-bottom: 1em;
+            font-size: 0.94em;
+            line-height: 1.5;
+            font-variant-numeric: tabular-nums;
+        }
+        .preview-content th, .preview-content td {
+            border: 1px solid var(--border-color);
+            padding: 0.45em 0.85em;
+            vertical-align: top;
+        }
+        .preview-content th { background-color: var(--code-bg); font-weight: 700; border-bottom-width: 2px; }
+        .preview-content th:not([align]), .preview-content td:not([align]) { text-align: left; }
+        .preview-content [align="center"] { text-align: center; }
+        .preview-content [align="right"] { text-align: right; }
+        .preview-content tbody tr:nth-child(even) td { background-color: color-mix(in srgb, var(--code-bg) 60%, transparent); }
+
         ::-webkit-scrollbar { width: 8px; height: 8px; }
         ::-webkit-scrollbar-track { background: transparent; }
         ::-webkit-scrollbar-thumb { background-color: var(--border-color); border-radius: 4px; }
@@ -323,7 +345,7 @@
         const measureBox = document.getElementById('measure-box');
         const copyBtn = document.getElementById('copyBtn');
 
-        marked.setOptions({ breaks: true, gfm: true });
+        marked.setOptions({ breaks: false, gfm: true });
 
         const render = () => {
             const rawText = editor.value;
