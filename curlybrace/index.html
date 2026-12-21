@@ -204,12 +204,81 @@
             line-height: 1.7;
         }
 
-        .preview-content h1, .preview-content h2 { font-weight: 700; color: var(--text-primary); }
-        .preview-content p { margin-bottom: 1em; }
-        .preview-content code { background-color: var(--code-bg); padding: 0.2em 0.4em; border-radius: 3px; font-family: monospace; }
-        .preview-content pre { background-color: var(--code-bg); padding: 1rem; border-radius: 6px; overflow-x: auto; margin-bottom: 1em; }
-        .preview-content img { max-width: 100%; border-radius: 4px; }
-        .preview-content blockquote { border-left: 4px solid var(--accent-color); padding-left: 1rem; color: var(--text-secondary); font-style: italic; }
+        /* ── 미리보기 글꼴·간격 ── */
+        .preview-content { max-width: 46rem; word-break: keep-all; overflow-wrap: anywhere; }
+        .preview-content > :first-child { margin-top: 0; }
+        .preview-content > :last-child { margin-bottom: 0; }
+
+        .preview-content h1, .preview-content h2, .preview-content h3,
+        .preview-content h4, .preview-content h5, .preview-content h6 {
+            font-weight: 700;
+            color: var(--text-primary);
+            line-height: 1.3;
+            letter-spacing: -0.01em;
+            margin: 1.7em 0 0.55em;
+        }
+        .preview-content h1 { font-size: 1.9em; margin-top: 0; margin-bottom: 0.7em; }
+        .preview-content h2 { font-size: 1.45em; padding-bottom: 0.3em; border-bottom: 1px solid var(--border-color); }
+        .preview-content h3 { font-size: 1.22em; }
+        .preview-content h4 { font-size: 1.06em; }
+        .preview-content h5 { font-size: 0.98em; }
+        .preview-content h6 { font-size: 0.92em; color: var(--text-secondary); }
+
+        .preview-content p { margin: 0 0 1em; }
+        .preview-content a { color: var(--accent-color); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+        .preview-content a:hover { color: var(--accent-hover); }
+        .preview-content strong { font-weight: 700; }
+        .preview-content del { color: var(--text-secondary); }
+
+        .preview-content ul, .preview-content ol { margin: 0 0 1em; padding-left: 1.6em; }
+        .preview-content li + li { margin-top: 0.25em; }
+        .preview-content li > ul, .preview-content li > ol { margin: 0.25em 0 0; }
+        .preview-content li > p { margin-bottom: 0.4em; }
+        .preview-content ul > li::marker { color: var(--accent-color); }
+        .preview-content ol > li::marker { color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+        /* 할 일 목록: 글머리표 대신 상자만 */
+        .preview-content li:has(> input[type="checkbox"]) { list-style: none; margin-left: -1.35em; }
+        .preview-content li > input[type="checkbox"] {
+            appearance: none; -webkit-appearance: none;
+            width: 0.95em; height: 0.95em; margin: 0 0.5em 0 0; vertical-align: -0.12em;
+            border: 1.5px solid var(--text-secondary); border-radius: 3px; background: transparent;
+        }
+        .preview-content li > input[type="checkbox"]:checked {
+            border-color: var(--accent-color);
+            background: var(--accent-color) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+        }
+        .preview-content li:has(> input[type="checkbox"]:checked) { color: var(--text-secondary); }
+
+        .preview-content blockquote {
+            margin: 0 0 1em;
+            padding: 0.15em 0 0.15em 1em;
+            border-left: 3px solid var(--accent-color);
+            color: var(--text-secondary);
+        }
+        .preview-content blockquote > :last-child { margin-bottom: 0; }
+
+        .preview-content code {
+            font-family: "Spline Sans Mono", monospace;
+            font-size: 0.86em;
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            padding: 0.1em 0.35em;
+            border-radius: 4px;
+        }
+        .preview-content pre {
+            background-color: var(--code-bg);
+            border: 1px solid var(--border-color);
+            padding: 0.95rem 1.15rem;
+            border-radius: 6px;
+            overflow-x: auto;
+            margin: 0 0 1em;
+            line-height: 1.55;
+        }
+        .preview-content pre code { background: none; border: 0; padding: 0; font-size: 0.86em; }
+
+        .preview-content hr { border: 0; border-top: 1px solid var(--border-color); margin: 2em 0; }
+        .preview-content img { display: block; max-width: 100%; margin: 0.5em 0 1em; border-radius: 4px; }
+        .preview-content .katex-display { margin: 1em 0; padding: 0.2em 0; overflow-x: auto; overflow-y: hidden; }
 
         .preview-content table {
             display: block;
@@ -347,9 +416,19 @@
 
         marked.setOptions({ breaks: false, gfm: true });
 
+        // 수식은 마크다운보다 먼저 떼어 둔다: 그러지 않으면 marked 가 \, \\ _ * 같은 것을 먼저 먹는다.
+        // 코드(``` 와 `) 안의 $ 는 그대로 둔다. \$ 는 수식이 아니다.
+        const MATH = /(```[\s\S]*?```|`[^`\n]*`)|(?<!\\)(\$\$[\s\S]+?\$\$)|(?<![\\$])(\$(?![\s$])[^\n$]*?[^\s\\]\$|\$[^\s$\\]\$)/g;
+        const escapeHtml = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+        const protectMath = (src) => {
+            const kept = [];
+            const out = src.replace(MATH, (m, code) => code ? code : `@@MATH${kept.push(m) - 1}@@`);
+            return { out, kept };
+        };
+
         const render = () => {
-            const rawText = editor.value;
-            let html = marked.parse(rawText);
+            const { out, kept } = protectMath(editor.value);
+            let html = marked.parse(out).replace(/@@MATH(\d+)@@/g, (_, i) => escapeHtml(kept[Number(i)]));
             preview.innerHTML = html;
 
             renderMathInElement(preview, {
