@@ -9,8 +9,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" media="(prefers-color-scheme: light), (prefers-color-scheme: no-preference)">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" media="(prefers-color-scheme: dark)">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism.min.css" data-mode="light">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" data-mode="dark" media="not all">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
@@ -19,9 +19,172 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link rel="shortcut icon" type="image/png" href="/images/icons/curlybrace.png">
-    <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&display=swap" rel="stylesheet">
+    <!-- 글꼴: 본문 Newsreader·은바탕, 제목과 단추 Halv Sans·은돋움, 코드 Spline Sans Mono. 글이 그때그때 바뀌므로 TypeSquare 는 쓰지 않는다 -->
+    <link href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:ital,wght@0,300..700;1,300..700&family=Newsreader:ital,opsz,wght@0,6..72,400..700;1,6..72,400..700&family=Zen+Old+Mincho:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/fonts/sans/sans.css?v=1">
+    <link rel="stylesheet" href="/fonts/un/unbatang.css?v=2">
+    <link rel="stylesheet" href="/fonts/un/undotum.css?v=2">
+    <link rel="stylesheet" href="/house.css?v=1" data-look="new">
 
-    <style>
+    <!-- 새 모습 (다른 사이트와 같은 紙面) -->
+    <style data-look="new">
+        /* 종이·먹·선·글꼴은 /house.css. 강조색만 CurlyBrace 의 주황 */
+        :root { --color-accent: #ef4136; --bar: 3rem; }
+        :root[data-mode="dark"] { --color-accent: #f07952; }
+
+        body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
+
+        /* ── 도구 줄 ── */
+        .toolbar { flex: none; display: flex; align-items: center; gap: 2px; height: var(--bar); padding: 0 var(--sp-4); border-bottom: var(--edge); }
+        .toolbar .logo { width: 160px; margin-right: var(--sp-4); }
+        .tool { min-width: 2.125rem; height: 2.125rem; padding: 0; border: 1px solid transparent; border-radius: var(--radius); background: none; color: var(--color-muted-2); font-size: .9rem; transition: color .15s, border-color .15s; }
+        .tool:hover { border-color: var(--color-border-strong); color: var(--color-accent); }
+        .note-mode .tool.note { color: var(--color-accent); }
+        .separator { width: 1px; height: 1.1rem; margin: 0 var(--sp-2); background: var(--color-border-strong); }
+
+        /* ── 두 쪽: 왼쪽 원문, 오른쪽 미리보기 ── */
+        .workspace { flex: 1; min-height: 0; display: flex; }
+        .editor-container { position: relative; flex: 1 1 50%; min-width: 0; display: flex; overflow: hidden; border-right: var(--edge); }
+        .line-numbers { flex: none; width: 2.9rem; padding: 2rem .6rem; overflow: hidden; color: var(--color-muted-4); font-family: var(--font-mono); font-size: 14px; text-align: right; user-select: none; -webkit-user-select: none; }
+        /* font-variant 를 normal 로 두어야 줄 번호를 재는 상자가 글꼴을 옮겨 받는다 */
+        textarea.editor-input { flex: 1; min-width: 0; padding: 2rem 1.5rem 2rem .6rem; border: 0; border-radius: 0; outline: none; resize: none; background: none; color: var(--color-text); font-family: var(--font-mono); font-size: 14px; font-variant: normal; line-height: 1.6; white-space: pre-wrap; scrollbar-width: none; }
+        textarea.editor-input::placeholder { color: var(--color-muted-4); }
+        textarea.editor-input::-webkit-scrollbar { display: none; }
+        .copy-btn { position: absolute; right: var(--sp-4); bottom: var(--sp-4); z-index: 5; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: var(--radius); background: var(--color-accent); color: #fff; font-size: 1.05rem; }
+        .copy-btn:hover { background: color-mix(in srgb, var(--color-accent) 86%, var(--color-text)); }
+
+        /* ── 모습 고르기: 넓은 화면은 도구 줄 오른쪽 끝, 좁은 화면은 복사 단추 옆 ── */
+        .theme { position: fixed; top: 0; right: var(--sp-4); z-index: 10; display: grid; align-items: center; height: var(--bar); }
+        .theme-btn { width: 2.125rem; height: 2.125rem; padding: 0; border: 1px solid transparent; border-radius: var(--radius); background: none; color: var(--color-muted-2); font-size: .95rem; }
+        .theme-btn:hover, .theme-btn[aria-expanded="true"] { border-color: var(--color-border-strong); color: var(--color-accent); }
+        .theme-pop { position: absolute; top: calc(100% + 1px); right: 0; display: grid; gap: var(--sp-2); width: 13.5rem; padding: var(--sp-3); border: var(--edge); border-top: 2px solid var(--color-accent); background: var(--color-bg); box-shadow: 0 6px 18px -10px rgb(0 0 0 / .25); }
+
+        .preview-container { flex: 1 1 50%; min-width: 0; padding: 2rem 2.25rem; overflow-y: auto; font-family: var(--font-mincho); font-size: 16px; line-height: 1.75; }
+
+        /* ── 미리보기 글꼴·간격 ── */
+        .preview-content { max-width: 46rem; word-break: keep-all; overflow-wrap: anywhere; }
+        .preview-content > :first-child { margin-top: 0; }
+        .preview-content > :last-child { margin-bottom: 0; }
+
+        .preview-content h1, .preview-content h2, .preview-content h3,
+        .preview-content h4, .preview-content h5, .preview-content h6 {
+            font-family: var(--font-gothic-b);
+            font-weight: 700;
+            font-synthesis: none;
+            color: var(--color-text);
+            line-height: 1.3;
+            margin: 1.7em 0 0.55em;
+        }
+        .preview-content h1 { font-size: 1.73rem; margin-top: 0; margin-bottom: 0.7em; }
+        .preview-content h2 { font-size: 1.3em; padding-bottom: 0.3em; border-bottom: var(--rule); }
+        .preview-content h3 { font-size: 1.15em; }
+        .preview-content h4 { font-size: 1.06em; }
+        .preview-content h5 { font-size: 0.98em; }
+        .preview-content h6 { font-size: 0.92em; color: var(--color-muted-2); }
+
+        .preview-content p { margin: 0 0 1em; }
+        .preview-content a { color: var(--color-accent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; }
+        .preview-content a:hover { color: var(--color-text); }
+        .preview-content strong { font-family: var(--font-gothic-b); font-weight: 700; font-synthesis: none; }
+        .preview-content del { color: var(--color-muted-2); }
+
+        .preview-content ul, .preview-content ol { margin: 0 0 1em; padding-left: 1.6em; }
+        .preview-content li + li { margin-top: 0.25em; }
+        .preview-content li > ul, .preview-content li > ol { margin: 0.25em 0 0; }
+        .preview-content li > p { margin-bottom: 0.4em; }
+        .preview-content ul > li::marker { color: var(--color-accent); }
+        .preview-content ol > li::marker { color: var(--color-muted-2); font-variant-numeric: lining-nums tabular-nums; }
+        /* 할 일 목록: 글머리표 대신 상자만 */
+        .preview-content li:has(> input[type="checkbox"], > p:first-child > input[type="checkbox"]) { list-style: none; margin-left: -1.35em; }
+        .preview-content li input[type="checkbox"] {
+            appearance: none; -webkit-appearance: none;
+            width: 0.95em; height: 0.95em; margin: 0 0.5em 0 0; vertical-align: -0.12em;
+            border: 1px solid var(--color-muted-2); border-radius: 2px; background: transparent;
+        }
+        .preview-content li input[type="checkbox"]:checked {
+            border-color: var(--color-accent);
+            background: var(--color-accent) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / 100% no-repeat;
+        }
+        .preview-content li:has(> input[type="checkbox"]:checked, > p:first-child > input[type="checkbox"]:checked) { color: var(--color-muted-2); }
+
+        .preview-content blockquote {
+            margin: 0 0 1em;
+            padding: 0 0 0 2em;
+            color: var(--color-muted-2);
+        }
+        .preview-content blockquote > :last-child { margin-bottom: 0; }
+
+        .preview-content code {
+            font-family: "Spline Sans Mono", monospace;
+            font-size: 0.86em;
+            background-color: var(--color-bg-alt);
+            padding: 0.1em 0.35em;
+            border-radius: 3px;
+        }
+        .preview-content pre {
+            background-color: var(--color-bg-alt);
+            padding: 0.95rem 1.15rem;
+            border-radius: 3px;
+            overflow-x: auto;
+            margin: 0 0 1em;
+            line-height: 1.55;
+        }
+        .preview-content pre code { background: none; border: 0; padding: 0; font-size: 0.86em; }
+
+        .preview-content hr { border: 0; border-top: 1px solid var(--color-border); margin: 2em 0; }
+        .preview-content img { display: block; max-width: 100%; margin: 0.5em 0 1em; }
+        .preview-content .katex-display { margin: 1em 0; padding: 0.2em 0; overflow-x: auto; overflow-y: hidden; }
+
+        .preview-content table {
+            display: block;
+            width: max-content;
+            max-width: 100%;
+            overflow-x: auto;
+            border-collapse: collapse;
+            margin-bottom: 1em;
+            font-family: var(--font-gothic);
+            font-size: 0.92em;
+            line-height: 1.5;
+            font-variant-numeric: lining-nums tabular-nums;
+        }
+        .preview-content th, .preview-content td {
+            border-bottom: var(--hair);
+            padding: 0.45em 1em 0.45em 0;
+            vertical-align: top;
+        }
+        .preview-content th:last-child, .preview-content td:last-child { padding-right: 0; }
+        .preview-content th { border-bottom: var(--rule); font-family: var(--font-gothic-b); font-weight: 700; font-synthesis: none; }
+        .preview-content th:not([align]), .preview-content td:not([align]) { text-align: left; }
+        .preview-content [align="center"] { text-align: center; }
+        .preview-content [align="right"] { text-align: right; }
+
+        ::-webkit-scrollbar { width: 8px; height: 8px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--color-border-strong); border-radius: var(--radius); }
+
+        /* ── 메모 모드: 큰 글자, 미리보기 없이 ── */
+        .note-mode .preview-container { display: none; }
+        .note-mode .editor-container { flex-basis: 100%; border-right: 0; }
+        .note-mode textarea.editor-input { padding: 2rem 2rem 2rem 1rem; font-size: 30px; line-height: 1.8; }
+        .note-mode .line-numbers { width: 90px; padding: 2.2rem 1rem 2rem; font-size: 30px; }
+
+        /* ── 좁은 화면: 위아래로 ── */
+        @media (max-width: 768px) {
+            .toolbar { display: none; }
+            .workspace { flex-direction: column; }
+            .editor-container { border-right: 0; border-bottom: var(--edge); }
+            .editor-container, .preview-container { flex: 1 1 50%; min-height: 0; }
+            .line-numbers, textarea.editor-input { padding-top: 1.25rem; padding-bottom: 1.25rem; font-size: 16px; }
+            .preview-container { padding: 1.25rem 1.25rem 2rem; font-size: 17px; }
+            .note-mode .line-numbers { width: 2.9rem; padding: 1.25rem .6rem; font-size: 16px; }
+            .theme { position: absolute; top: auto; right: calc(var(--sp-4) + 2.75rem + var(--sp-2)); bottom: var(--sp-4); height: 2.75rem; }
+            .theme-btn { width: 2.75rem; height: 2.75rem; border: var(--edge); background: var(--color-bg); font-size: 1.05rem; }
+            .theme-pop { top: auto; bottom: calc(100% + var(--sp-2)); right: calc(-2.75rem - var(--sp-2)); }
+        }
+    </style>
+
+    <!-- 옛 모습 (2026-12-24 이전) -->
+    <style data-look="old" media="not all">
         @font-face {
             font-family: 'Pretendard';
             src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/pretendard@1.0/Pretendard-Regular.woff2') format('woff2');
@@ -51,21 +214,20 @@
             --shadow: 0 4px 6px rgba(0, 0, 0, 0.02);
         }
 
-        @media (prefers-color-scheme: dark) {
-            :root {
-                --bg-body: #1e1e1e;
-                --bg-panel: #252526;
-                --text-primary: #d4d4d4;
-                --text-secondary: #a0a0a0;
-                --border-color: #3e3e42;
-                --accent-color: #f07952;
-                --accent-hover: #ef4136;
-                --toolbar-bg: #2d2d2d;
-                --line-num-bg: #1e1e1e;
-                --line-num-text: #6e7681;
-                --code-bg: #1e1e1e;
-                --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
-            }
+        :root[data-mode="dark"] {
+            color-scheme: dark;
+            --bg-body: #1e1e1e;
+            --bg-panel: #252526;
+            --text-primary: #d4d4d4;
+            --text-secondary: #a0a0a0;
+            --border-color: #3e3e42;
+            --accent-color: #f07952;
+            --accent-hover: #ef4136;
+            --toolbar-bg: #2d2d2d;
+            --line-num-bg: #1e1e1e;
+            --line-num-text: #6e7681;
+            --code-bg: #1e1e1e;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
         }
 
         * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -93,7 +255,9 @@
             z-index: 10;
         }
 
-        .btn {
+        .logo { width: 180px; margin-left: 0.5rem; margin-right: 1rem; }
+
+        .tool {
             background: transparent;
             border: 1px solid transparent;
             color: var(--text-secondary);
@@ -105,7 +269,7 @@
             transition: all 0.2s ease;
         }
 
-        .btn:hover {
+        .tool:hover {
             background-color: var(--bg-body);
             color: var(--accent-color);
             border-color: var(--border-color);
@@ -191,9 +355,21 @@
             transform: scale(1.05);
         }
 
+        .copy-btn.done { background-color: #2ecc71; }
+
         .copy-btn:active {
             transform: scale(0.95);
         }
+
+        /* 모습 고르기 */
+        .theme { position: fixed; top: 0; right: 1rem; z-index: 60; display: grid; align-items: center; height: 50px; }
+        .theme-btn { width: 36px; height: 36px; border: 1px solid transparent; border-radius: 4px; background: transparent; color: var(--text-secondary); font-size: 0.95rem; cursor: pointer; }
+        .theme-btn:hover, .theme-btn[aria-expanded="true"] { background-color: var(--bg-body); color: var(--accent-color); border-color: var(--border-color); }
+        .theme-pop { position: absolute; top: 100%; right: 0; display: grid; gap: 0.6rem; width: 13.5rem; padding: 0.8rem; background-color: var(--bg-panel); border: 1px solid var(--border-color); border-radius: 6px; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.12); }
+        .theme-pop[hidden] { display: none; }
+        .seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+        .seg button { min-height: 36px; border: 1px solid var(--border-color); border-radius: 4px; background: transparent; color: var(--text-secondary); font: 600 0.9rem "Pretendard", sans-serif; cursor: pointer; }
+        .seg button.active { border-color: var(--accent-color); color: var(--accent-color); }
 
         .preview-container {
             flex: 1;
@@ -364,31 +540,65 @@
 
             .separator { width: 1px; height: 20px; background-color: var(--border-color); margin: 0 0.5rem; }
 
+            .theme { position: absolute; top: auto; right: 78px; bottom: 20px; height: 50px; }
+            .theme-btn { width: 50px; height: 50px; border-radius: 50%; border-color: var(--border-color); background-color: var(--bg-panel); font-size: 1.2rem; }
+            .theme-pop { top: auto; bottom: calc(100% + 8px); right: -58px; }
+            .seg button { min-height: 44px; }
+
             .note-mode .line-numbers { width: 45px; padding: 1.5rem 0.5rem 1.5rem 0.5rem; font-size: 15px; }
         }
-        
     </style>
+
+    <script>
+        // 모습(old·new)과 밝기(light·dark). 고른 값은 브라우저에 남고, 밝기를 고르기 전에는 기기 설정을 따른다.
+        // 그리기 전에 정해야 깜빡이지 않으므로 머리에 둔다.
+        const theme = (() => {
+            const KEY = 'curlybrace.theme';
+            const system = matchMedia('(prefers-color-scheme: dark)');
+            let saved = {};
+            try { saved = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+            const now = () => ({
+                look: saved.look === 'old' ? 'old' : 'new',
+                mode: saved.mode === 'light' || saved.mode === 'dark' ? saved.mode : system.matches ? 'dark' : 'light',
+            });
+            const apply = () => {
+                const t = now();
+                document.documentElement.dataset.look = t.look;
+                document.documentElement.dataset.mode = t.mode;
+                for (const el of document.head.querySelectorAll('[data-look]')) el.media = el.dataset.look === t.look ? 'all' : 'not all';
+                for (const el of document.head.querySelectorAll('[data-mode]')) el.media = el.dataset.mode === t.mode ? 'all' : 'not all';
+            };
+            const set = (part) => {
+                saved = { ...saved, ...part };
+                try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) {}
+                apply();
+            };
+            system.addEventListener('change', apply);
+            apply();
+            return { now, set, onSystem: (f) => system.addEventListener('change', f) };
+        })();
+    </script>
 </head>
 <body>
 
     <div class="toolbar">
 
-    <img src="../images/services/curlybrace.png" width="180px" style="margin-left: 0.5rem; margin-right: 1rem;"/>
-        <button class="btn" onclick="insertText('**', '**')" title="Bold"><i class="fa-solid fa-bold"></i></button>
-        <button class="btn" onclick="insertText('*', '*')" title="Italic"><i class="fa-solid fa-italic"></i></button>
-        <button class="btn" onclick="insertText('~~', '~~')" title="Strikethrough"><i class="fa-solid fa-strikethrough"></i></button>
+        <img class="logo" src="../images/services/curlybrace.png" alt="CurlyBrace">
+        <button class="tool" onclick="insertText('**', '**')" title="Bold"><i class="fa-solid fa-bold"></i></button>
+        <button class="tool" onclick="insertText('*', '*')" title="Italic"><i class="fa-solid fa-italic"></i></button>
+        <button class="tool" onclick="insertText('~~', '~~')" title="Strikethrough"><i class="fa-solid fa-strikethrough"></i></button>
         <div class="separator"></div>
-        <button class="btn" onclick="insertText('\n## ', '')" title="Heading 2"><i class="fa-solid fa-heading"></i></button>
-        <button class="btn" onclick="insertText('`', '`')" title="Inline Code"><i class="fa-solid fa-code"></i></button>
-        <button class="btn" onclick="insertText('```\n', '\n```')" title="Code Block"><i class="fa-regular fa-file-code"></i></button>
+        <button class="tool" onclick="insertText('\n## ', '')" title="Heading 2"><i class="fa-solid fa-heading"></i></button>
+        <button class="tool" onclick="insertText('`', '`')" title="Inline Code"><i class="fa-solid fa-code"></i></button>
+        <button class="tool" onclick="insertText('```\n', '\n```')" title="Code Block"><i class="fa-regular fa-file-code"></i></button>
         <div class="separator"></div>
-        <button class="btn" onclick="insertText('$', '$')" title="Inline Math"><i class="fa-solid fa-square-root-variable"></i></button>
-        <button class="btn" onclick="insertText('$$', '$$')" title="Block Math"><i class="fa-solid fa-calculator"></i></button>
+        <button class="tool" onclick="insertText('$', '$')" title="Inline Math"><i class="fa-solid fa-square-root-variable"></i></button>
+        <button class="tool" onclick="insertText('$$', '$$')" title="Block Math"><i class="fa-solid fa-calculator"></i></button>
         <div class="separator"></div>
-        <button class="btn" onclick="insertText('\n- ', '')" title="List"><i class="fa-solid fa-list-ul"></i></button>
-        <button class="btn" onclick="insertText('\n1. ', '')" title="Numbered List"><i class="fa-solid fa-list-ol"></i></button>
-        <button class="btn" onclick="insertText('\n> ', '')" title="Quote"><i class="fa-solid fa-quote-right"></i></button>
-        <button class="btn" onclick="toggleNoteMode()" title="Note Mode"><i class="fa-solid fa-note-sticky"></i></button>
+        <button class="tool" onclick="insertText('\n- ', '')" title="List"><i class="fa-solid fa-list-ul"></i></button>
+        <button class="tool" onclick="insertText('\n1. ', '')" title="Numbered List"><i class="fa-solid fa-list-ol"></i></button>
+        <button class="tool" onclick="insertText('\n> ', '')" title="Quote"><i class="fa-solid fa-quote-right"></i></button>
+        <button class="tool note" onclick="toggleNoteMode()" title="Note Mode"><i class="fa-solid fa-note-sticky"></i></button>
     </div>
 
     <div class="workspace">
@@ -399,6 +609,13 @@
             <button class="copy-btn" id="copyBtn" onclick="copyToClipboard()" title="Copy All">
                 <i class="fa-solid fa-copy"></i>
             </button>
+            <div class="theme" id="theme">
+                <button type="button" class="theme-btn" id="themeBtn" title="Theme" aria-label="Theme" aria-expanded="false" aria-controls="themePop"><i class="fa-solid fa-circle-half-stroke"></i></button>
+                <div class="theme-pop" id="themePop" hidden>
+                    <div class="seg" role="group" aria-label="Design"><button type="button" data-set="look" value="old">Old</button><button type="button" data-set="look" value="new">New</button></div>
+                    <div class="seg" role="group" aria-label="Brightness"><button type="button" data-set="mode" value="light">Light</button><button type="button" data-set="mode" value="dark">Dark</button></div>
+                </div>
+            </div>
         </div>
         <div class="preview-container">
             <div id="preview" class="preview-content"></div>
@@ -474,11 +691,11 @@
 
                 const originalIcon = copyBtn.innerHTML;
                 copyBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
-                copyBtn.style.backgroundColor = '#2ecc71'; 
+                copyBtn.classList.add('done');
                 
                 setTimeout(() => {
                     copyBtn.innerHTML = '<i class="fa-solid fa-copy"></i>';
-                    copyBtn.style.backgroundColor = ''; 
+                    copyBtn.classList.remove('done');
                 }, 1500);
             }).catch(err => {
                 console.error('Failed to copy: ', err);
@@ -546,7 +763,37 @@
             }
         });
 
+        // 모습 고르기
+        const themeBtn = document.getElementById('themeBtn');
+        const themePop = document.getElementById('themePop');
+        const openTheme = (open) => {
+            themePop.hidden = !open;
+            themeBtn.setAttribute('aria-expanded', open);
+        };
+        const markTheme = () => {
+            const t = theme.now();
+            for (const b of themePop.querySelectorAll('button')) {
+                const on = t[b.dataset.set] === b.value;
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-pressed', on);
+            }
+            // 글꼴이 바뀌면 줄이 꺾이는 자리도 바뀐다
+            updateLineNumbers();
+            document.fonts.ready.then(updateLineNumbers);
+        };
+        themeBtn.addEventListener('click', () => openTheme(themePop.hidden));
+        themePop.addEventListener('click', (e) => {
+            const b = e.target.closest('button');
+            if (!b) return;
+            theme.set({ [b.dataset.set]: b.value });
+            markTheme();
+        });
+        document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#theme')) openTheme(false); });
+        document.addEventListener('keydown', (e) => { if (e.key === 'Escape') openTheme(false); });
+        theme.onSystem(markTheme);
+
         render();
+        markTheme();
     </script>
 </body>
 </html>

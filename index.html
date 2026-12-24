@@ -29,12 +29,14 @@
        글꼴: 고딕은 Halv Sans(라틴)·은돋움(한글)·石井ゴシック(가나·한자), 明朝는 Newsreader·은바탕·石井明朝.
        간격: --s-* 만 쓴다. 한 번만 쓰는 여백은 두지 않는다. */
     :root {
-      --paper: #fafbf7;
-      --ink: #1b2016;
-      --text: #4b5145;
-      --muted: #6e7468;
-      --rule: #e1e5da;
-      --tile: #eef1e8;
+      --paper: #fdfcf9;       /* 종이·먹·선은 b·d·y·g.halv.kr 과 같은 값 */
+      --ink: #1c1b18;
+      --text: #4a4740;
+      --muted: #736e65;
+      --rule: #e9e5db;
+      --rule-strong: #bdb6a6;   /* 절 제목 아래 */
+      --edge: #d5cfc1;          /* 단추 */
+      --tile: #f3f0e8;
       --halv: #81b11f;          /* 상징색 원래 값: 머리띠 표지에만 */
       --accent-l: 0.56;         /* 강조색 명도·채도: b.halv.kr, d.halv.kr 과 같은 값 */
       --accent-c: 0.10;
@@ -72,11 +74,13 @@
     @media (prefers-color-scheme: dark) {
       :root {
         --paper: #16161a;   /* rgb(22, 22, 26) */
-        --ink: #ececf0;
-        --text: #b4b4bc;
-        --muted: #8b8b94;
-        --rule: #2b2b31;
-        --tile: #232329;
+        --ink: #e7e5e0;
+        --text: #b7b5b0;
+        --muted: #9a9994;
+        --rule: #2c2c30;
+        --rule-strong: #4a494e;
+        --edge: #3d3c41;
+        --tile: #201f24;
         --halv: #97c93a;
         --accent-l: 0.78;
         --accent-c: 0.085;
@@ -140,9 +144,9 @@
       font-weight: 600;
       color: var(--muted);
       background: transparent;
-      border: 1px solid var(--rule);
-      border-radius: 999px;
-      padding: 2px var(--s-3);
+      border: 1px solid var(--edge);
+      border-radius: 3px;
+      padding: 3px var(--s-3);
       cursor: pointer;
     }
     .lang-toggle:hover { color: var(--accent); border-color: var(--accent); }
@@ -185,12 +189,14 @@
       gap: var(--s-5);
       padding: var(--s-6) 0;
     }
-    .sec-title { color: var(--ink); font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.025em; line-height: 1.25; }
+    .sec-title { color: var(--ink); font-size: var(--t-xl); font-weight: 700; letter-spacing: -0.015em; line-height: 1.25; padding-bottom: 0.4em; border-bottom: 1px solid var(--rule-strong); }
     .sec-body > * + * { margin-top: var(--s-4); }
     .sec-body > .group + .group { margin-top: var(--s-6); }
 
     .group-title { color: var(--ink); font-size: var(--t-l); font-weight: 700; letter-spacing: -0.015em; }
     .group > * + * { margin-top: var(--s-4); }
+    .sec-body > :first-child > :is(.facts, .index):not(.group-title ~ *),
+    .sec-body > .index:first-child { padding-top: 0; border-top: 0; }
 
     /* ══ 목록 (작업·소속·모습) ══
        줄 사이 선 없이 촘촘하게 두고, 이름과 설명은 점선으로 잇는다.

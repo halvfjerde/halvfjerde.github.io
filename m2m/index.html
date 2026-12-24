@@ -4,226 +4,76 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>MD → MediaWiki 변환기</title>
+<!-- 글꼴: 라틴 Halv Sans, 한글 은돋움. 漢字가 없는 화면이므로 TypeSquare 는 쓰지 않는다 -->
+<link rel="stylesheet" href="/fonts/sans/sans.css?v=1">
+<link rel="stylesheet" href="/fonts/un/undotum.css?v=2">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400&display=swap">
+<link rel="stylesheet" href="/house.css?v=1">
 <style>
-  :root{
-    --bg:#f5f5f7;
-    --card:#ffffff;
-    --border:rgba(0,0,0,.07);
-    --border-strong:rgba(0,0,0,.12);
-    --text:#1d1d1f;
-    --text-dim:#86868b;
-    --accent:#0071e3;
-    --accent-dim:rgba(0,113,227,.08);
-    --good:#34c759;
-    --mono:'SF Mono','JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
-    --sans:-apple-system,BlinkMacSystemFont,'SF Pro Text','Inter','Helvetica Neue',Arial,sans-serif;
-  }
-  *{box-sizing:border-box;}
-  body{
-    margin:0; background:var(--bg); color:var(--text);
-    font-family:var(--sans); -webkit-font-smoothing:antialiased;
-    min-height:100vh; overflow-x:hidden;
-  }
-  header{
-    max-width:1180px; margin:0 auto; padding:48px 28px 28px;
-    display:flex; align-items:flex-end; justify-content:space-between; gap:20px; flex-wrap:wrap;
-  }
-  .brand h1{
-    font-size:28px; font-weight:600; margin:0 0 6px; letter-spacing:-.015em;
-  }
-  .brand p{margin:0; color:var(--text-dim); font-size:14.5px; font-weight:400;}
-  .title-chip{
-    display:flex; align-items:center; gap:9px; background:var(--card);
-    border:1px solid var(--border); border-radius:980px; padding:8px 16px 8px 14px;
-    font-size:13px; box-shadow:0 1px 2px rgba(0,0,0,.03);
-    max-width:100%;
-  }
-  .title-chip .dot{width:6px;height:6px;border-radius:50%;background:var(--good);flex:none;}
-  .title-chip b{font-weight:600; color:var(--text); overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
-  .title-chip span.lbl{color:var(--text-dim); flex:none;}
+:root { --accent-h: 255; --measure: 72rem; }
 
-  main{max-width:1180px; margin:0 auto; padding:8px 28px 60px;}
+/* 설정 한 줄 */
+.settings { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-5); margin-top: var(--sp-4); }
+.settings .ns { display: inline-flex; align-items: center; gap: .55rem; }
+.settings .ns .input { width: 6rem; }
+.title-line { margin-top: var(--sp-3); }
 
-  @media (max-width:640px){
-    header{ padding:28px 16px 18px; gap:12px; align-items:flex-start; }
-    .brand h1{ font-size:21px; }
-    .brand p{ font-size:13px; }
-    .title-chip{ font-size:12px; padding:7px 12px 7px 11px; }
-    main{ padding:8px 14px 40px; }
-  }
+/* 두 쪽: 왼쪽이 원문, 오른쪽이 결과. 높이는 화면에 맞춘다 */
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); margin-top: var(--sp-5); }
+.pane { display: flex; flex-direction: column; min-width: 0; }
+.pane textarea { flex: 1; display: block; width: 100%; min-height: max(20rem, 100svh - 21rem); margin-top: var(--sp-3); padding: var(--sp-3); border: var(--edge); border-radius: var(--radius); background: var(--color-bg); resize: vertical; font-family: var(--font-mono); font-size: 13px; line-height: 1.65; }
+.pane textarea::placeholder { color: var(--color-muted-4); }
+.pane textarea:focus { outline: none; border-color: var(--color-accent); }
 
-  .settings{
-    display:flex; gap:28px; flex-wrap:wrap; align-items:center;
-    background:var(--card); border:1px solid var(--border); border-radius:16px;
-    padding:16px 22px; margin-bottom:20px; box-shadow:0 1px 2px rgba(0,0,0,.03);
-  }
-  .opt{ display:flex; align-items:center; gap:10px; font-size:13.5px; color:var(--text); }
-  .opt .desc{ color:var(--text-dim); }
-  .opt input[type=text]{
-    background:var(--bg); border:1px solid var(--border); color:var(--text);
-    font-family:var(--mono); font-size:12.5px; padding:6px 10px; border-radius:8px; width:78px;
-  }
+/* 바꾼 것의 수: 없는 것은 흐리게 */
+.status-strip { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin-top: var(--sp-4); color: var(--color-muted-4); font-size: var(--fs-caption); }
+.badge { display: inline-flex; flex-direction: row-reverse; gap: .35em; }
+.badge b { font-weight: 400; font-variant-numeric: lining-nums tabular-nums; }
+.badge.active { color: var(--color-text); }
+.badge.active b { color: var(--color-accent); font-family: var(--font-gothic-b); font-weight: 700; font-synthesis: none; }
 
-  @media (max-width:640px){
-    .settings{
-      flex-direction:column; align-items:stretch; gap:14px;
-      padding:14px 16px; border-radius:14px; margin-bottom:14px;
-    }
-    .opt{ font-size:13px; }
-    .opt .desc{ flex:1; }
-  }
+.foot { margin-top: var(--sp-5); padding-top: var(--sp-3); border-top: var(--hair); color: var(--color-muted-2); font-size: var(--fs-caption); }
 
-  .switch{ position:relative; width:38px; height:22px; flex:none; }
-  .switch input{ position:absolute; inset:0; opacity:0; margin:0; cursor:pointer; z-index:2; }
-  .track{ position:absolute; inset:0; background:#e5e5ea; border-radius:999px; transition:background .18s ease; }
-  .knob{
-    position:absolute; top:2px; left:2px; width:18px; height:18px; background:#fff;
-    border-radius:50%; box-shadow:0 1px 3px rgba(0,0,0,.25); transition:transform .18s ease;
-  }
-  .switch input:checked ~ .track{ background:var(--good); }
-  .switch input:checked ~ .knob{ transform:translateX(16px); }
-
-  .grid{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
-  @media (max-width:900px){ .grid{grid-template-columns:1fr; gap:14px;} }
-
-  .pane{
-    background:var(--card); border:1px solid var(--border); border-radius:16px;
-    overflow:hidden; display:flex; flex-direction:column;
-    box-shadow:0 1px 2px rgba(0,0,0,.03);
-  }
-  .pane-head{
-    display:flex; align-items:center; justify-content:space-between;
-    padding:14px 18px; border-bottom:1px solid var(--border);
-  }
-  .pane-head .name{ font-size:16px; color:var(--text); font-weight:600; }
-  .pane-head .btns{display:flex; gap:6px;}
-  button.mini{
-    background:transparent; border:none; color:var(--accent);
-    font-size:13px; padding:6px 10px; border-radius:8px; cursor:pointer; font-family:var(--sans);
-    font-weight:500; transition:background .15s ease;
-    -webkit-tap-highlight-color:transparent;
-  }
-  button.mini:hover{ background:var(--accent-dim); }
-  textarea{
-    flex:1; resize:none; border:none; outline:none; background:transparent;
-    color:var(--text); font-family:var(--mono); font-size:13px; line-height:1.65;
-    padding:18px; min-height:480px; width:100%;
-  }
-  textarea::placeholder{color:#c7c7cc;}
-
-  @media (max-width:640px){
-    .pane{ border-radius:14px; }
-    .pane-head{ padding:12px 14px; }
-    .pane-head .name{ font-size:14.5px; }
-    button.mini{ font-size:12.5px; padding:6px 8px; }
-    textarea{
-      padding:14px; min-height:260px;
-      font-size:16px; /* prevents iOS auto-zoom on focus */
-    }
-  }
-
-  .status-strip{
-    display:flex; flex-wrap:wrap; gap:8px; margin:18px 0 0;
-  }
-  .badge{
-    display:flex; align-items:center; gap:6px; background:var(--card);
-    border:1px solid var(--border); border-radius:980px; padding:6px 13px;
-    font-size:12.5px; color:var(--text-dim); transition:.15s;
-  }
-  .badge b{color:var(--text-dim); font-weight:600;}
-  .badge.active{ border-color:var(--border-strong); color:var(--text); background:var(--accent-dim); }
-  .badge.active b{ color:var(--accent); }
-
-  details.legend{
-    margin-top:20px; background:var(--card); border:1px solid var(--border); border-radius:16px;
-    padding:2px 22px; box-shadow:0 1px 2px rgba(0,0,0,.03);
-  }
-  details.legend summary{
-    cursor:pointer; padding:16px 0; font-size:14px; color:var(--text); font-weight:600;
-    list-style:none;
-  }
-  details.legend summary::-webkit-details-marker{display:none;}
-  details.legend summary:before{content:"⌄  "; color:var(--text-dim); display:inline-block; transition:.15s;}
-  details.legend[open] summary:before{ transform:rotate(180deg); }
-  .legend-grid{
-    display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:11px 26px;
-    padding:2px 0 20px; font-size:12.5px; color:var(--text-dim);
-  }
-  .legend-grid code{
-    background:var(--bg); border:1px solid var(--border); padding:1.5px 6px; border-radius:5px;
-    color:var(--text); font-family:var(--mono); font-size:12px;
-  }
-  .legend-grid .arrow{color:var(--text-dim); margin:0 5px;}
-
-  footer{
-    text-align:center; color:var(--text-dim); font-size:12.5px; padding:28px 20px 30px;
-  }
-
-  @media (max-width:640px){
-    .legend-grid{ grid-template-columns:1fr; gap:9px 0; }
-    details.legend{ padding:2px 16px; border-radius:14px; }
-    footer{ padding:20px 16px 26px; font-size:12px; }
-    .status-strip{ gap:6px; }
-    .badge{ font-size:12px; padding:5px 11px; }
-  }
+@media (max-width: 720px) {
+  .grid { grid-template-columns: 1fr; }
+  .pane textarea { min-height: 16rem; font-size: 16px; }   /* iOS 가 화면을 확대하지 않게 */
+  .settings { flex-direction: column; align-items: stretch; gap: 0; }
+  .settings .ns { justify-content: space-between; }
+}
 </style>
 </head>
 <body>
 
-<header>
-  <div class="brand">
-    <h1>MD → MediaWiki 변환기</h1>
-    <p>by @halvfjerde</p>
-  </div>
-  <div class="title-chip">
-    <span class="dot"></span>
-    <span class="lbl">문서 제목</span>
-    <b id="detectedTitle">—</b>
-  </div>
+<div class="page">
+<header class="head">
+  <h1>MD → MediaWiki 변환기</h1>
+  <a href="https://halv.kr/">@halvfjerde</a>
 </header>
 
 <main>
   <div class="settings">
-    <label class="opt">
-      <span class="switch"><input type="checkbox" id="optShiftH1" checked><span class="track"></span><span class="knob"></span></span>
-      <span class="desc">H1을 문서 제목으로 간주(본문에서 제거)</span>
-    </label>
-    <label class="opt">
-      <span class="switch"><input type="checkbox" id="optCheckbox" checked><span class="track"></span><span class="knob"></span></span>
-      <span class="desc">체크박스 기호(☐/☑) 사용</span>
-    </label>
-    <label class="opt">
-      <span class="desc">파일 네임스페이스</span>
-      <input type="text" id="optNamespace" value="파일:">
-    </label>
+    <label class="check"><input type="checkbox" id="optShiftH1" checked>H1을 문서 제목으로 간주(본문에서 제거)</label>
+    <label class="check"><input type="checkbox" id="optCheckbox" checked>체크박스 기호(☐/☑) 사용</label>
+    <label class="ns">파일 네임스페이스<input class="input" type="text" id="optNamespace" value="파일:"></label>
   </div>
 
   <div class="grid">
-    <div class="pane">
-      <div class="pane-head">
-        <span class="name">Markdown</span>
-        <div class="btns">
-          <button class="mini" id="btnClear">지우기</button>
-        </div>
-      </div>
+    <section class="pane">
+      <div class="sect"><h2>Markdown</h2><div class="btns"><button class="btn" id="btnClear">지우기</button></div></div>
       <textarea id="mdInput" placeholder="마크다운을 입력하세요"></textarea>
-    </div>
-    <div class="pane">
-      <div class="pane-head">
-        <span class="name">MediaWiki</span>
-        <div class="btns">
-          <button class="mini" id="btnCopy">복사</button>
-          <button class="mini" id="btnDownload">다운로드</button>
-        </div>
-      </div>
+    </section>
+    <section class="pane">
+      <div class="sect"><h2>MediaWiki</h2><div class="btns"><button class="btn" id="btnDownload">다운로드</button><button class="btn primary" id="btnCopy">복사</button></div></div>
       <textarea id="wikiOutput" placeholder="변환 결과" spellcheck="false"></textarea>
-    </div>
+    </section>
   </div>
 
+  <p class="leader title-line">문서 제목<i></i><b id="detectedTitle">—</b></p>
   <div class="status-strip" id="statusStrip"></div>
-
-  <footer>모든 변환은 브라우저 내에서만 처리되며, 어디로도 전송되지 않습니다.</footer>
 </main>
+
+<footer class="foot">모든 변환은 브라우저 내에서만 처리되며, 어디로도 전송되지 않습니다.</footer>
+</div>
 
 <script>
 const els = {
@@ -235,46 +85,6 @@ const els = {
   optCheckbox: document.getElementById('optCheckbox'),
   optNamespace: document.getElementById('optNamespace'),
 };
-
-const SAMPLE = `# 프로젝트 노트
-
-**중요**: 이 문서는 *예시*이며 ***꼭*** 참고하세요. ~~구버전~~ 최신본입니다.
-
-## 이미지
-![[diagram.png|500]]
-
-## 링크
-[공식 문서](https://example.com/docs) 그리고 [[다른 문서]] 도 참고.
-로컬 문서 링크: [설치 가이드](install.md)
-
-## 코드
-인라인 \`npm install\` 명령과 아래 블록:
-
-\`\`\`bash
-npm install
-npm run build
-\`\`\`
-
-## 목록
-- 첫째
-  - 둘째 (들여쓰기)
-- [ ] 할 일
-- [x] 완료된 일
-
-1. 순서 항목 1
-2. 순서 항목 2
-
-## 인용
-> 이것은 인용문입니다.
-
----
-
-## 표
-| 항목 | 가격 | 비고 |
-|:---|---:|:---:|
-| 사과 | 1000 | 신선 |
-| 바나나 | 800 | 세일 |
-`;
 
 function escId(n){ return '\u0000' + n + '\u0000'; }
 
@@ -483,10 +293,6 @@ els.optShiftH1.addEventListener('change', run);
 els.optCheckbox.addEventListener('change', run);
 els.optNamespace.addEventListener('input', run);
 
-document.getElementById('btnSample').addEventListener('click', () => {
-  els.input.value = SAMPLE;
-  run();
-});
 document.getElementById('btnClear').addEventListener('click', () => {
   els.input.value = '';
   run();

@@ -4,1131 +4,227 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>倉頡輸入法練習</title>
+<meta name="color-scheme" content="light dark">
+<!-- 글꼴: 라틴 Halv Sans, 漢字는 기기의 고딕과 宋體. 글자가 문제마다 바뀌므로 TypeSquare 는 쓰지 않는다 -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@300;400;500;700&family=Noto+Serif+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@400&display=swap">
+<link rel="stylesheet" href="/fonts/sans/sans.css?v=1">
+<link rel="stylesheet" href="/house.css?v=1">
 <style>
-  :root {
-    --bg: #FAFAFA;
-    --surface: #FFFFFF;
-    --surface2: #F5F5F5;
-    --border: #E5E5E5;
-    --border2: #D4D4D4;
-    --text-primary: #0A0A0A;
-    --text-secondary: #525252;
-    --text-muted: #A3A3A3;
-    --accent: #0095F6;
-    --accent-hover: #0081D6;
-    --accent-light: #EBF5FE;
-    --success: #22C55E;
-    --success-light: #F0FDF4;
-    --error: #EF4444;
-    --error-light: #FEF2F2;
-    --warning: #F59E0B;
-    --radius-sm: 8px;
-    --radius: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 24px;
-    --shadow-sm: 0 0 6px rgba(0,0,0,0.05), 0 0 4px rgba(0,0,0,0.02);
-    --shadow: 0 0 6px rgba(0,0,0,0.05), 0 0 4px rgba(0,0,0,0.02);
-    --shadow-lg: 0 0 6px rgba(0,0,0,0.05), 0 0 4px rgba(0,0,0,0.02);
-  }
-
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  
-  body {
-    font-family: 'Lucida Grande', 'Zen Maru Gothic', 'Apple SD Gothic Neo', sans-serif;
-    background: var(--bg);
-    color: var(--text-primary);
-    min-height: 100vh;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  /* ---- TOP NAV ---- */
-  .nav {
-    position: sticky;
-    top: 0;
-    z-index: 100;
-    background: rgba(255,255,255,0.92);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 24px;
-    height: 56px;
-  }
-
-  .nav-logo {
-    font-family: 'Songti TC', 'Noto Serif TC', serif;
-    font-size: 20px;
-    font-weight: 700;
-    letter-spacing: -0.5px;
-    background: linear-gradient(135deg, #0A0A0A 0%, #525252 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
-    background-clip: text;
-  }
-
-  .nav-center {
-    display: flex;
-    gap: 4px;
-    background: var(--surface2);
-    border-radius: 100px;
-    padding: 3px;
-  }
-
-  .nav-tab {
-    font-family: 'Lucida Grande', 'Zen Maru Gothic';
-    padding: 5px 16px;
-    border-radius: 100px;
-    font-size: 14px;
-    font-weight: 500;
-    cursor: pointer;
-    border: none;
-    background: transparent;
-    color: var(--text-secondary);
-    transition: all 0.2s ease;
-  }
-
-  .nav-tab.active {
-    background: var(--surface);
-    color: var(--text-primary);
-    box-shadow: var(--shadow-sm);
-  }
-
-  .nav-right {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-  }
-
-  /* ---- KEYBOARD SELECT ---- */
-  .kbd-select {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 100px;
-    padding: 5px 12px;
-    font-size: 13px;
-    font-weight: 500;
-    color: var(--text-secondary);
-    cursor: pointer;
-    transition: all 0.2s;
-  }
-
-  .kbd-select:hover {
-    border-color: var(--border2);
-    background: var(--surface);
-  }
-
-  /* ---- MAIN LAYOUT ---- */
-  .main {
-    max-width: 520px;
-    margin: 0 auto;
-    padding: 24px 16px 40px;
-  }
-
-  /* ---- STATS BAR ---- */
-  .stats-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr 1fr;
-    gap: 12px;
-    margin-bottom: 20px;
-  }
-
-  .stat-card {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 12px 16px 11px;
-    text-align: center;
-    box-shadow: var(--shadow-sm);
-    transition: transform 0.2s;
-  }
-
-  .stat-card:hover { transform: translateY(-1px); }
-
-  .stat-num {
-    font-family: 'Lucida Grande', 'Zen Maru Gothic', serif;
-    font-size: 26px;
-    font-weight: 700;
-    color: var(--text-primary);
-    line-height: 1;
-    margin-bottom: 4px;
-  }
-
-  .stat-label {
-    font-size: 13px;
-    color: var(--text-muted);
-    font-weight: 500;
-    letter-spacing: 0.3px;
-  }
-
-  .stat-card.accent .stat-num { color: var(--accent); }
-  .stat-card.success .stat-num { color: var(--success); }
-
-  /* ---- MODE TOGGLE ---- */
-  .mode-toggle-wrap {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-bottom: 16px;
-  }
-
-  .mode-btn {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 16px;
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    background: var(--surface);
-    cursor: pointer;
-    font-family: inherit;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    transition: all 0.2s;
-    box-shadow: var(--shadow-sm);
-    position: relative;
-  }
-
-  .mode-btn:hover {
-    border-color: var(--border2);
-    background: var(--surface2);
-    color: var(--text-primary);
-  }
-
-  .mode-btn.active {
-    border-color: var(--accent);
-    background: var(--accent-light);
-    color: var(--accent);
-    box-shadow: 0 0 0 3px rgba(0,149,246,0.1), var(--shadow-sm);
-  }
-
-  .mode-icon {
-    font-size: 15px;
-    flex-shrink: 0;
-  }
-
-  .mode-count {
-    margin-left: auto;
-    font-size: 11px;
-    font-weight: 700;
-    background: var(--surface2);
-    border-radius: 100px;
-    padding: 2px 7px;
-    color: var(--text-muted);
-    border: 1px solid var(--border);
-  }
-
-  .mode-btn.active .mode-count {
-    background: white;
-    color: var(--accent);
-    border-color: rgba(0,149,246,0.3);
-  }
-
-  /* ---- PROGRESS BAR ---- */
-  .progress-wrap {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 16px;
-    margin-bottom: 20px;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .progress-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-  }
-
-  .progress-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-secondary);
-  }
-
-  .progress-pct {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--accent);
-  }
-
-  .progress-bar-bg {
-    height: 6px;
-    background: var(--surface2);
-    border-radius: 100px;
-    overflow: hidden;
-  }
-
-  .progress-bar-fill {
-    height: 100%;
-    background: linear-gradient(90deg, var(--accent), #7C3AED);
-    border-radius: 100px;
-    transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-  }
-
-  /* ---- CARD ---- */
-  .card-wrap {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-xl);
-    overflow: hidden;
-    box-shadow: var(--shadow-lg);
-    margin-bottom: 20px;
-    position: relative;
-  }
-
-  .card-inner {
-    padding: 40px 32px 32px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    min-height: 280px;
-    justify-content: center;
-  }
-
-  /* char display */
-  .char-display {
-    font-family: 'Songti TC', 'Noto Serif TC', 'Noto Sans CJK KR', serif;
-    font-size: 100px;
-    line-height: 1;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: 12px;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    user-select: none;
-  }
-
-  .char-display.pop {
-    animation: charPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  @keyframes charPop {
-    0% { transform: scale(0.6); opacity: 0.2; }
-    100% { transform: scale(1); opacity: 1; }
-  }
-
-  .char-unicode {
-    font-size: 11px;
-    color: var(--text-muted);
-    letter-spacing: 1px;
-    margin-top: 8px;
-    margin-bottom: 16px;
-  }
-
-  /* radical hints */
-  .radical-row {
-    display: flex;
-    gap: 8px;
-    margin-bottom: 8px;
-    flex-wrap: wrap;
-    justify-content: center;
-  }
-
-  .radical-chip {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 2px;
-    background: var(--surface2);
-    border: 1.5px solid var(--border);
-    border-radius: 10px;
-    padding: 8px 12px;
-    min-width: 52px;
-    transition: all 0.2s;
-  }
-
-  .radical-chip.hidden-chip {
-    background: var(--surface2);
-    border-color: var(--border);
-    opacity: 0.35;
-  }
-
-  .radical-chip.correct {
-    background: var(--success-light);
-    border-color: var(--success);
-  }
-
-  .radical-chip.wrong {
-    background: var(--error-light);
-    border-color: var(--error);
-    animation: shake 0.3s ease;
-  }
-
-  @keyframes shake {
-    0%, 100% { transform: translateX(0); }
-    25% { transform: translateX(-4px); }
-    75% { transform: translateX(4px); }
-  }
-
-  .radical-char {
-    font-family: 'Lucida Grande', 'Zen Maru Gothic', serif;
-    font-size: 22px;
-    font-weight: 600;
-    color: var(--text-primary);
-  }
-
-  .radical-key {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--text-muted);
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
-  }
-
-  .radical-chip.active .radical-char,
-  .radical-chip.active .radical-key { color: var(--accent); }
-  .radical-chip.correct .radical-char,
-  .radical-chip.correct .radical-key { color: var(--success); }
-  .radical-chip.wrong .radical-char,
-  .radical-chip.wrong .radical-key { color: var(--error); }
-
-  /* hint toggle */
-  .hint-btn {
-    font-family: 'Lucida Grande', 'Zen Maru Gothic', serif;
-    margin-top: 4px;
-    padding: 6px 16px;
-    border: 1px solid var(--border);
-    border-radius: 100px;
-    background: transparent;
-    font-size: 13px;
-    color: var(--text-muted);
-    cursor: pointer;
-    transition: all 0.2s;
-    font-weight: 500;
-  }
-  .hint-btn:hover {
-    color: var(--text-secondary);
-    border-color: var(--border2);
-    background: var(--surface2);
-  }
-
-  /* ---- INPUT AREA ---- */
-  .input-section {
-    padding: 0 32px 32px;
-  }
-
-  .input-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-muted);
-    letter-spacing: 1px;
-    text-transform: uppercase;
-    margin-bottom: 10px;
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .input-label::after {
-    content: '';
-    flex: 1;
-    height: 1px;
-    background: var(--border);
-  }
-
-  .input-wrap {
-    position: relative;
-    margin-bottom: 12px;
-  }
-
-  .cangjie-input {
-    width: 100%;
-    padding: 14px 48px 14px 48px;
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    font-size: 22px;
-    font-family: 'Lucida Grande', 'Zen Maru Gothic', serif;
-    background: var(--surface2);
-    color: var(--text-primary);
-    outline: none;
-    transition: all 0.2s;
-    text-align: center;
-    font-weight: 600;
-    caret-color: var(--accent);
-  }
-
-  .cangjie-input:focus {
-    border-color: var(--accent);
-    background: var(--surface);
-    box-shadow: 0 0 0 4px rgba(0, 149, 246, 0.12);
-  }
-
-  .cangjie-input.correct {
-    border-color: var(--success);
-    background: var(--success-light);
-    box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.12);
-  }
-
-  .cangjie-input.wrong {
-    border-color: var(--error);
-    background: var(--error-light);
-    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.12);
-    animation: shake 0.3s ease;
-  }
-
-  .input-clear {
-    position: absolute;
-    right: 14px;
-    top: 50%;
-    transform: translateY(-50%);
-    width: 20px;
-    height: 20px;
-    background: var(--text-muted);
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    opacity: 0;
-    transition: opacity 0.2s;
-    color: white;
-    font-size: 11px;
-    font-weight: 700;
-  }
-
-  .cangjie-input:not(:placeholder-shown) ~ .input-clear { opacity: 0.6; }
-  .input-clear:hover { opacity: 1 !important; background: var(--text-secondary); }
-
-  /* feedback */
-  .feedback {
-    min-height: 36px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 8px;
-    font-size: 14px;
-    font-weight: 500;
-    border-radius: var(--radius-sm);
-    padding: 8px 16px;
-    transition: all 0.3s ease;
-    opacity: 0;
-  }
-
-  .feedback.show { opacity: 1; }
-  .feedback.correct { color: var(--success); background: var(--success-light); }
-  .feedback.wrong { color: var(--error); background: var(--error-light); }
-
-  /* ---- ACTION BTNS ---- */
-  .action-row {
-    display: flex;
-    gap: 10px;
-    padding: 0 16px 0;
-  }
-
-  .btn {
-    flex: 1;
-    padding: 12px;
-    border: none;
-    border-radius: var(--radius);
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    transition: all 0.2s;
-    font-family: inherit;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 6px;
-  }
-
-  .btn-primary {
-    background: var(--accent);
-    color: white;
-    box-shadow: 0 2px 8px rgba(0, 149, 246, 0.35);
-  }
-
-  .btn-primary:hover {
-    background: var(--accent-hover);
-    transform: translateY(-1px);
-    box-shadow: 0 4px 12px rgba(0, 149, 246, 0.45);
-  }
-
-  .btn-primary:active { transform: translateY(0); }
-
-  .btn-secondary {
-    background: var(--surface);
-    color: var(--text-secondary);
-    border: 1.5px solid var(--border);
-  }
-
-  .btn-secondary:hover {
-    background: var(--surface2);
-    color: var(--text-primary);
-    border-color: var(--border2);
-  }
-
-  /* ---- KEYBOARD LAYOUT PANEL ---- */
-  .kbd-panel {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius-lg);
-    padding: 20px;
-    margin: 20px 0;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .kbd-panel-title {
-    font-size: 14px;
-    font-weight: 700;
-    color: var(--text-muted);
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-    margin-bottom: 14px;
-  }
-
-  .kbd-rows {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    align-items: center;
-  }
-
-  .kbd-row {
-    display: flex;
-    gap: 5px;
-  }
-
-  .key {
-    width: 38px;
-    height: 38px;
-    border-radius: 7px;
-    background: var(--surface2);
-    border: 1px solid var(--border2);
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    transition: all 0.15s;
-    box-shadow: 0 1px 2px rgba(0,0,0,0.08);
-    position: relative;
-  }
-
-  .key:hover {
-    background: var(--accent-light);
-    border-color: var(--accent);
-    transform: translateY(-1px);
-  }
-
-  .key-radical {
-    font-family: 'Lucida Grande', 'Zen Maru Gothic', serif;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--text-primary);
-    line-height: 1;
-  }
-
-  .key-letter {
-    font-size: 8px;
-    color: var(--text-muted);
-    font-weight: 700;
-    letter-spacing: 0.5px;
-    line-height: 1;
-    margin-top: 3px;
-  }
-
-  .key.highlight {
-    background: var(--accent-light);
-    border-color: var(--accent);
-    box-shadow: 0 0 0 2px rgba(0,149,246,0.2), 0 2px 6px rgba(0,149,246,0.3);
-  }
-
-  .key.highlight .key-radical { color: var(--accent); }
-  .key.highlight .key-letter { color: var(--accent); }
-
-  /* ---- MODAL / KEYBOARD SELECTOR ---- */
-  .modal-overlay {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.4);
-    z-index: 200;
-    align-items: center;
-    justify-content: center;
-    backdrop-filter: blur(4px);
-  }
-
-  .modal-overlay.show { display: flex; }
-
-  .modal {
-    background: var(--surface);
-    border-radius: var(--radius-xl);
-    padding: 32px;
-    width: 380px;
-    max-width: calc(100vw - 32px);
-    box-shadow: 0 24px 60px rgba(0,0,0,0.18);
-    animation: modalIn 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
-  }
-
-  @keyframes modalIn {
-    from { transform: scale(0.9); opacity: 0; }
-    to { transform: scale(1); opacity: 1; }
-  }
-
-  .modal-title {
-    font-family: 'Lucida Grande', 'Zen Maru Gothic', serif;
-    font-size: 20px;
-    font-weight: 700;
-    margin-bottom: 6px;
-  }
-
-  .modal-sub {
-    font-size: 13px;
-    color: var(--text-secondary);
-    margin-bottom: 24px;
-    line-height: 1.5;
-  }
-
-  .kbd-option {
-    display: flex;
-    align-items: center;
-    gap: 14px;
-    padding: 16px 18px;
-    border: 2px solid var(--border);
-    border-radius: var(--radius);
-    cursor: pointer;
-    transition: all 0.2s;
-    margin-bottom: 10px;
-  }
-
-  .kbd-option:hover {
-    border-color: var(--accent);
-    background: var(--accent-light);
-  }
-
-  .kbd-option.selected {
-    border-color: var(--accent);
-    background: var(--accent-light);
-  }
-
-  .kbd-option-icon {
-    width: 44px;
-    height: 44px;
-    background: var(--surface2);
-    border-radius: 10px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 18px;
-    flex-shrink: 0;
-    border: 1px solid var(--border);
-  }
-
-  .kbd-option.selected .kbd-option-icon {
-    background: white;
-    border-color: var(--accent);
-  }
-
-  .kbd-option-info .name {
-    font-size: 15px;
-    font-weight: 700;
-    color: var(--text-primary);
-    margin-bottom: 3px;
-  }
-
-  .kbd-option-info .desc {
-    font-size: 12px;
-    color: var(--text-secondary);
-  }
-
-  .kbd-option-check {
-    margin-left: auto;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    border: 2px solid var(--border2);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-  }
-
-  .kbd-option.selected .kbd-option-check {
-    background: var(--accent);
-    border-color: var(--accent);
-    color: white;
-    font-size: 12px;
-  }
-
-  .modal-close {
-    width: 100%;
-    margin-top: 8px;
-    padding: 12px;
-    border: 1.5px solid var(--border);
-    border-radius: var(--radius);
-    background: transparent;
-    font-size: 14px;
-    font-weight: 600;
-    cursor: pointer;
-    color: var(--text-secondary);
-    font-family: inherit;
-    transition: all 0.2s;
-  }
-
-  .modal-close:hover {
-    background: var(--surface2);
-    color: var(--text-primary);
-  }
-
-  /* ---- REVIEW TAB ---- */
-  .review-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(72px, 1fr));
-    gap: 10px;
-  }
-
-  .review-item {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 12px 8px;
-    text-align: center;
-    cursor: pointer;
-    transition: all 0.2s;
-    box-shadow: var(--shadow-sm);
-  }
-
-  .review-item:hover {
-    border-color: var(--accent);
-    background: var(--accent-light);
-    transform: translateY(-2px);
-    box-shadow: var(--shadow);
-  }
-
-  .review-item .char {
-    font-family: 'Songti TC', 'Noto Serif TC', serif;
-    font-size: 28px;
-    font-weight: 700;
-    line-height: 1.2;
-    display: block;
-  }
-
-  .review-item .code-display {
-    font-size: 10px;
-    color: var(--text-muted);
-    margin-top: 4px;
-    letter-spacing: 0.5px;
-    display: block;
-  }
-
-  .review-item.mastered {
-    border-color: var(--success);
-    background: var(--success-light);
-  }
-
-  .review-item.mastered .char { color: var(--success); }
-
-  .section-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 16px;
-  }
-
-  .section-title {
-    font-family: 'Lucida Grande', 'Zen Maru Gothic', serif;
-    font-size: 18px;
-    font-weight: 700;
-  }
-
-  .section-badge {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 100px;
-    padding: 5px 12px;
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text-secondary);
-  }
-
-  /* ---- CHART TAB ---- */
-  .chart-bar-row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 10px;
-  }
-
-  .chart-label {
-    width: 60px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--text-secondary);
-    text-align: right;
-    flex-shrink: 0;
-  }
-
-  .chart-bar-bg {
-    flex: 1;
-    height: 28px;
-    background: var(--surface2);
-    border-radius: 6px;
-    overflow: hidden;
-    position: relative;
-  }
-
-  .chart-bar-fill {
-    height: 100%;
-    border-radius: 6px;
-    background: linear-gradient(90deg, var(--accent), #7C3AED);
-    display: flex;
-    align-items: center;
-    padding-left: 10px;
-    min-width: 30px;
-    transition: width 1s cubic-bezier(0.4,0,0.2,1);
-  }
-
-  .chart-bar-val {
-    font-size: 11px;
-    font-weight: 700;
-    color: white;
-  }
-
-  /* ---- RESPONSIVE ---- */
-  @media (max-width: 480px) {
-    .nav-logo { font-size: 17px; }
-    .nav { padding: 0 16px; }
-    .char-display { font-size: 80px; }
-    .key { width: 32px; height: 32px; }
-    .key-radical { font-size: 11px; }
-    .main { padding: 16px 12px 40px; }
-    .card-inner { padding: 28px 20px 24px; }
-    .input-section { padding: 0 20px 24px; }
-  }
-
-  /* ---- TOAST ---- */
-  .toast {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%) translateY(80px);
-    background: var(--text-primary);
-    color: white;
-    padding: 10px 20px;
-    border-radius: 100px;
-    font-size: 13px;
-    font-weight: 500;
-    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1);
-    z-index: 300;
-    white-space: nowrap;
-  }
-
-  .toast.show { transform: translateX(-50%) translateY(0); }
-
-  /* ---- EMPTY STATE ---- */
-  .empty-state {
-    text-align: center;
-    padding: 60px 20px;
-    color: var(--text-muted);
-  }
-
-  .empty-icon { font-size: 48px; margin-bottom: 12px; }
-  .empty-text { font-size: 14px; }
+:root {
+  --accent-h: 244;
+  --font-gothic: "Halv Sans", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-gothic-b: "Halv Sans B", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-song: "Songti TC", "Noto Serif TC", "Noto Serif CJK TC", serif;
+  /* 자판을 비추는 스크립트가 쓰는 이름 */
+  --accent: var(--color-accent);
+  --accent-light: var(--color-accent-soft);
+  --ok: oklch(var(--accent-l) var(--accent-c) 141);
+}
+
+/* ══ 柱 아래의 쪽 셋: 글자만 ══ */
+.tabs { display: flex; gap: var(--sp-5); margin-bottom: var(--sp-3); }
+.nav-tab { position: relative; min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--color-muted-2); font-size: var(--fs-body); }
+.nav-tab:hover { color: var(--color-accent); }
+.nav-tab.active { color: var(--color-text); font-family: var(--font-gothic-b); font-weight: 700; }
+.nav-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: .45rem; border-bottom: 2px solid var(--color-accent); }
+.kbd-select { margin: -.9rem 0; padding: .9rem 0; border: 0; background: none; color: inherit; }
+.kbd-select:hover { color: var(--color-accent); }
+
+/* ══ 오늘의 수: 한 줄과 가는 막대 ══ */
+.tally { display: flex; align-items: baseline; gap: var(--sp-3); color: var(--color-muted-2); font-size: var(--fs-caption); white-space: nowrap; }
+.tally b { margin-left: .3em; color: var(--color-text); font-family: var(--font-gothic-b); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+.tally .goal { margin-left: auto; }
+.tally .goal b { color: var(--color-accent); }
+.progress { height: 3px; margin: var(--sp-2) 0 var(--sp-4); background: var(--color-border); }
+.progress-bar-fill { height: 100%; background: var(--color-accent); transition: width .4s ease; }
+.mode-count { margin-left: .35em; color: var(--color-muted-4); font-family: var(--font-gothic); font-size: var(--fs-caption); font-weight: 400; }
+.seg button.active .mode-count { color: inherit; }
+
+/* ══ 문제: 바탕을 깐 한 칸에 글자 하나 ══ */
+.sheet { display: grid; justify-items: center; align-content: center; gap: var(--sp-2); min-height: 16rem; margin-top: var(--sp-3); padding: var(--sp-4) var(--sp-3); border: var(--hair); border-radius: var(--radius); background: var(--color-bg-alt); }
+.char-display { font-family: var(--font-song); font-size: 6.25rem; font-weight: 400; line-height: 1.1; user-select: none; -webkit-user-select: none; }
+.char-display.pop { animation: pop .22s ease-out; }
+@keyframes pop { from { opacity: .2; transform: scale(.92); } }
+.char-unicode { color: var(--color-muted-4); font-size: var(--fs-caption); line-height: 1.3; }
+.radical-row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1); min-height: 3.1rem; }
+.radical-chip { display: grid; justify-items: center; align-content: center; min-width: 2.6rem; padding: .25rem .4rem; border: var(--edge); border-radius: var(--radius); background: var(--color-bg); line-height: 1.25; }
+.radical-chip.hidden-chip { border-style: dashed; background: none; }
+.radical-char { font-size: 1.125rem; }
+.radical-key { color: var(--color-muted-2); font-size: .75rem; }
+.radical-chip.correct { border-color: var(--ok); color: var(--ok); }
+.radical-chip.wrong { border-color: var(--color-danger); color: var(--color-danger); }
+.radical-chip.correct .radical-key, .radical-chip.wrong .radical-key { color: inherit; }
+
+/* ══ 답: 칸 하나, 맞고 틀림, 단추 둘 ══ */
+.answer { position: relative; margin-top: var(--sp-3); }
+.cangjie-input { width: 100%; height: 3.1rem; padding: 0 2.75rem; border: var(--edge); border-radius: var(--radius); background: var(--color-bg); text-align: center; font-size: 1.25rem; caret-color: var(--color-accent); }
+.cangjie-input::placeholder { color: var(--color-muted-4); font-size: 1rem; }
+.cangjie-input:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
+.cangjie-input.correct { border-color: var(--ok); box-shadow: 0 0 0 1px var(--ok); }
+.cangjie-input.wrong { border-color: var(--color-danger); box-shadow: 0 0 0 1px var(--color-danger); animation: shake .3s ease; }
+@keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
+.input-clear { position: absolute; right: 0; top: 0; display: grid; place-items: center; width: 2.75rem; height: 3.1rem; padding: 0; border: 0; background: none; color: var(--color-muted-2); font-size: 1.25rem; line-height: 1; }
+.cangjie-input:placeholder-shown ~ .input-clear { visibility: hidden; }
+.input-clear:hover { color: var(--color-accent); }
+.feedback { min-height: 1.6rem; margin: var(--sp-1) 0; text-align: center; font-size: var(--fs-body); visibility: hidden; }
+.feedback.show { visibility: visible; }
+.feedback.correct { color: var(--ok); }
+.feedback.wrong { color: var(--color-danger); }
+.acts { display: grid; grid-template-columns: 1fr 1.6fr; gap: var(--sp-2); }
+.acts .btn { min-height: 2.75rem; }
+
+/* ══ 자판 ══ */
+.block { margin-top: var(--sp-5); }
+.kbd-rows { display: grid; gap: 5px; margin-top: var(--sp-3); }
+.kbd-row { display: flex; justify-content: center; gap: 5px; }
+.key { flex: 0 0 calc((100% - 45px) / 10); display: grid; align-content: center; justify-items: center; height: 2.75rem; border: var(--edge); border-radius: var(--radius); line-height: 1.2; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; transition: background-color .15s, border-color .15s; }
+.key:hover, .key.highlight { border-color: var(--color-accent); background: var(--color-accent-soft); }
+.key-radical { font-size: 1rem; }
+.key-letter { color: var(--color-muted-2); font-size: .6875rem; }
+.key.highlight, .key.highlight .key-letter { color: var(--color-accent); }
+
+/* ══ 字庫 ══ */
+#tab-review .seg { margin-top: var(--sp-3); }
+.review-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr)); gap: var(--sp-1); margin-top: var(--sp-3); }
+.review-item { padding: var(--sp-2) 2px; border-bottom: var(--hair); text-align: center; line-height: 1.3; cursor: pointer; }
+.review-item:hover { color: var(--color-accent); border-color: var(--color-accent); }
+.review-item .char { display: block; font-family: var(--font-song); font-size: 1.75rem; }
+.review-item .code-display { display: block; color: var(--color-muted-2); font-size: .75rem; }
+.review-item .cnt { position: absolute; top: 2px; right: 4px; color: var(--color-danger); font-size: .75rem; }
+.review-item.mastered .char { color: var(--ok); }
+.empty-text { padding: var(--sp-5) 0; color: var(--color-muted-2); text-align: center; }
+
+/* ══ 統計 ══ */
+.figures { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: var(--hair); text-align: center; }
+.figures div { padding: var(--sp-3) 0; }
+.figures div + div { border-left: var(--hair); }
+.figures b { display: block; font-family: var(--font-gothic-b); font-size: 1.5rem; font-weight: 700; line-height: 1.3; font-variant-numeric: lining-nums tabular-nums; }
+.figures span { color: var(--color-muted-2); font-size: var(--fs-caption); }
+#strokeChart { margin-top: var(--sp-3); }
+.chart-bar-row { display: grid; grid-template-columns: 3.4rem 1fr; align-items: center; padding: .2rem 2rem .2rem 0; }
+.chart-label { color: var(--color-muted-2); font-size: var(--fs-caption); }
+.chart-bar-fill { position: relative; height: .6rem; background: var(--color-accent); }
+.chart-bar-val { position: absolute; left: calc(100% + .45rem); top: 50%; transform: translateY(-50%); font-size: var(--fs-caption); font-variant-numeric: lining-nums tabular-nums; }
+
+/* ══ 창과 알림 ══ */
+.modal-overlay { display: none; position: fixed; inset: 0; z-index: 20; align-items: center; justify-content: center; padding: var(--sp-4); background: color-mix(in srgb, #1c1b18 32%, transparent); }
+.modal-overlay.show { display: flex; }
+.modal { width: 100%; max-width: 24rem; padding: var(--sp-5) var(--sp-4) var(--sp-4); border-top: 2px solid var(--color-accent); background: var(--color-bg); }
+.modal h2 { font-family: var(--font-gothic-b); font-size: 1.1875rem; font-weight: 700; line-height: 1.4; }
+.modal p { margin: var(--sp-1) 0 var(--sp-3); color: var(--color-muted-2); }
+.kbd-option { display: grid; grid-template-columns: 6rem 1fr 1.2rem; align-items: center; width: 100%; min-height: 2.9rem; padding: 0; border: 0; border-top: var(--hair); background: none; text-align: left; }
+.kbd-option .desc { color: var(--color-muted-2); font-size: var(--fs-caption); }
+.kbd-option:hover .name, .kbd-option.selected .name, .kbd-option-check { color: var(--color-accent); }
+.kbd-option.selected .name { font-family: var(--font-gothic-b); font-weight: 700; }
+.modal .btn { width: 100%; min-height: 2.75rem; margin-top: var(--sp-3); }
+.toast { position: fixed; left: 50%; bottom: var(--sp-5); z-index: 30; padding: .5rem .9rem; border-radius: var(--radius); background: var(--color-text); color: var(--color-bg); white-space: nowrap; opacity: 0; transform: translate(-50%, 8px); transition: opacity .2s, transform .2s; pointer-events: none; }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+@media (max-width: 480px) {
+  .page { padding-top: var(--sp-3); }
+  .sheet { min-height: 13.5rem; }
+  .char-display { font-size: 5rem; }
+}
 </style>
 </head>
 <body>
+<div class="page">
 
-<!-- NAV -->
-<nav class="nav">
-  <span class="nav-logo">倉頡練習</span>
-  <div class="nav-center">
-    <button class="nav-tab active" onclick="switchTab('practice')">練習</button>
-    <button class="nav-tab" onclick="switchTab('review')">字庫</button>
-    <button class="nav-tab" onclick="switchTab('stats')">統計</button>
-  </div>
-  <div class="nav-right">
-    <div class="kbd-select" onclick="openKbdModal()">
-      <span id="kbdLabel">QWERTY</span>
-    </div>
-  </div>
+<header class="head">
+  <h1>倉頡練習</h1>
+  <button type="button" class="kbd-select" onclick="openKbdModal()">鍵盤：<span id="kbdLabel">QWERTY</span></button>
+</header>
+<nav class="tabs">
+  <button class="nav-tab active" onclick="switchTab('practice')">練習</button>
+  <button class="nav-tab" onclick="switchTab('review')">字庫</button>
+  <button class="nav-tab" onclick="switchTab('stats')">統計</button>
 </nav>
 
-<!-- TOAST -->
-<div class="toast" id="toast"></div>
+<main>
+  <!-- 練習 -->
+  <section id="tab-practice">
+    <p class="tally">
+      <span>已練習<b id="stat-total">0</b></span>
+      <span>正確<b id="stat-correct">0</b></span>
+      <span>連續<b id="stat-streak">0</b></span>
+      <span class="goal">今日進度<b id="progress-pct">0%</b></span>
+    </p>
+    <div class="progress"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
 
-<!-- KEYBOARD MODAL -->
-<div class="modal-overlay" id="kbdModal">
-  <div class="modal">
-    <div class="modal-title">鍵盤配列選擇</div>
-    <div class="modal-sub">請選擇您實際使用的鍵盤配列。系統將自動將倉頡碼對應到您的鍵盤位置。</div>
-    
-    <div class="kbd-option selected" id="opt-qwerty" onclick="selectKbd('qwerty')">
-      <div class="kbd-option-icon">🔤</div>
-      <div class="kbd-option-info">
-        <div class="name">QWERTY</div>
-        <div class="desc">標準配列，最常見</div>
-      </div>
-      <div class="kbd-option-check">✓</div>
-    </div>
-    
-    <div class="kbd-option" id="opt-colemak" onclick="selectKbd('colemak')">
-      <div class="kbd-option-icon">⌨</div>
-      <div class="kbd-option-info">
-        <div class="name">Colemak</div>
-        <div class="desc">人體工學優化配列</div>
-      </div>
-      <div class="kbd-option-check"></div>
-    </div>
-    
-    <div class="kbd-option" id="opt-dvorak" onclick="selectKbd('dvorak')">
-      <div class="kbd-option-icon">🎹</div>
-      <div class="kbd-option-info">
-        <div class="name">Dvorak</div>
-        <div class="desc">母音優化配列</div>
-      </div>
-      <div class="kbd-option-check"></div>
-    </div>
-    
-    <button class="modal-close" onclick="closeKbdModal()">確定</button>
-  </div>
-</div>
-
-<!-- MAIN -->
-<div class="main">
-
-  <!-- PRACTICE TAB -->
-  <div id="tab-practice">
-    <!-- Stats -->
-    <div class="stats-row">
-      <div class="stat-card">
-        <div class="stat-num" id="stat-total">0</div>
-        <div class="stat-label">已練習</div>
-      </div>
-      <div class="stat-card success">
-        <div class="stat-num" id="stat-correct">0</div>
-        <div class="stat-label">正確</div>
-      </div>
-      <div class="stat-card accent">
-        <div class="stat-num" id="stat-streak">0</div>
-        <div class="stat-label">連續</div>
-      </div>
+    <div class="seg">
+      <button class="active" id="modeBtn-all" onclick="setMode('all')">全部字元<span class="mode-count" id="modeCount-all">20,910</span></button>
+      <button id="modeBtn-common" onclick="setMode('common')">常用漢字<span class="mode-count" id="modeCount-common">1,436</span></button>
     </div>
 
-    <!-- Mode Toggle -->
-    <div class="mode-toggle-wrap">
-      <button class="mode-btn active" id="modeBtn-all" onclick="setMode('all')">
-        <span class="mode-icon">🌐</span>全部字元
-        <span class="mode-count" id="modeCount-all">20,910</span>
-      </button>
-      <button class="mode-btn" id="modeBtn-common" onclick="setMode('common')">
-        <span class="mode-icon">⭐</span>常用漢字
-        <span class="mode-count" id="modeCount-common">1,436</span>
-      </button>
+    <div class="sheet">
+      <div class="char-display" id="charDisplay">一</div>
+      <div class="char-unicode" id="charUnicode">U+4E00</div>
+      <div class="radical-row" id="radicalRow"></div>
+      <button class="btn" onclick="toggleHint()" id="hintBtn">顯示提示</button>
     </div>
 
-    <!-- Progress -->
-    <div class="progress-wrap">
-      <div class="progress-header">
-        <span class="progress-title">今日進度</span>
-        <span class="progress-pct" id="progress-pct">0%</span>
-      </div>
-      <div class="progress-bar-bg">
-        <div class="progress-bar-fill" id="progress-fill" style="width:0%"></div>
-      </div>
+    <div class="answer">
+      <input type="text" class="cangjie-input" id="cangjieInput" aria-label="輸入倉頡碼" placeholder="輸入倉頡碼" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="9">
+      <button type="button" class="input-clear" onclick="clearInput()" aria-label="清除">×</button>
+    </div>
+    <div class="feedback" id="feedback"></div>
+    <div class="acts">
+      <button class="btn" onclick="skipChar()">跳過</button>
+      <button class="btn primary" onclick="checkAnswer()">確認</button>
     </div>
 
-    <!-- Card -->
-    <div class="card-wrap">
-      <div class="card-inner">
-        <div class="char-display" id="charDisplay">一</div>
-        <div class="char-unicode" id="charUnicode">U+4E00</div>
-        
-        <!-- Radical hints -->
-        <div class="radical-row" id="radicalRow"></div>
-        
-        <button class="hint-btn" onclick="toggleHint()" id="hintBtn">顯示提示</button>
-      </div>
-      
-      <!-- Input -->
-      <div class="input-section">
-        <div class="input-label">輸入倉頡碼</div>
-        <div class="input-wrap">
-          <input
-            type="text"
-            class="cangjie-input"
-            id="cangjieInput"
-            placeholder="輸入字母"
-            autocomplete="off"
-            autocorrect="off"
-            autocapitalize="off"
-            spellcheck="false"
-            maxlength="9"
-          >
-          <div class="input-clear" onclick="clearInput()">✕</div>
-        </div>
-        <div class="feedback" id="feedback"></div>
-      </div>
-    </div>
-
-    <!-- Action buttons -->
-    <div class="action-row">
-      <button class="btn btn-secondary" onclick="skipChar()">⏭ 跳過</button>
-      <button class="btn btn-primary" onclick="checkAnswer()">確認 ↵</button>
-    </div>
-
-    <!-- Keyboard panel -->
-    <div class="kbd-panel" id="kbdPanel">
-      <div class="kbd-panel-title">倉頡鍵盤</div>
+    <div class="block" id="kbdPanel">
+      <div class="sect"><h2>倉頡鍵盤</h2></div>
       <div class="kbd-rows" id="kbdRows"></div>
     </div>
-  </div>
+  </section>
 
-  <!-- REVIEW TAB -->
-  <div id="tab-review" style="display:none">
-    <div class="section-header">
-      <span class="section-title">字庫覽覽</span>
-      <span class="section-badge" id="reviewCount">0 字</span>
-    </div>
-    <div style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap;">
-      <button class="btn btn-secondary" style="flex:none;padding:5px 12px;font-size:14px" onclick="filterReview('all')">全部</button>
-      <button class="btn btn-secondary" style="flex:none;padding:5px 12px;font-size:14px" onclick="filterReview('mastered')">已掌握</button>
-      <button class="btn btn-secondary" style="flex:none;padding:5px 12px;font-size:14px" onclick="filterReview('practicing')">練習中</button>
+  <!-- 字庫 -->
+  <section id="tab-review" style="display:none">
+    <div class="sect"><h2>字庫瀏覽</h2><span class="side" id="reviewCount">0 字</span></div>
+    <div class="seg" id="reviewFilters">
+      <button class="active" data-filter="all" onclick="filterReview('all')">全部</button>
+      <button data-filter="mastered" onclick="filterReview('mastered')">已掌握</button>
+      <button data-filter="practicing" onclick="filterReview('practicing')">練習中</button>
     </div>
     <div class="review-grid" id="reviewGrid"></div>
-  </div>
+  </section>
 
-  <!-- STATS TAB -->
-  <div id="tab-stats" style="display:none">
-    <div class="section-header">
-      <span class="section-title">學習統計</span>
+  <!-- 統計 -->
+  <section id="tab-stats" style="display:none">
+    <div class="sect"><h2>學習統計</h2></div>
+    <div class="figures">
+      <div><b id="stat-total2">0</b><span>總練習</span></div>
+      <div><b id="stat-acc">0%</b><span>正確率</span></div>
+      <div><b id="stat-mastered">0</b><span>已掌握</span></div>
     </div>
-    
-    <div class="stats-row" style="margin-bottom:20px">
-      <div class="stat-card">
-        <div class="stat-num" id="stat-total2">0</div>
-        <div class="stat-label">總練習</div>
-      </div>
-      <div class="stat-card success">
-        <div class="stat-num" id="stat-acc">0%</div>
-        <div class="stat-label">正確率</div>
-      </div>
-      <div class="stat-card accent">
-        <div class="stat-num" id="stat-mastered">0</div>
-        <div class="stat-label">已掌握</div>
-      </div>
-    </div>
-    
-    <div class="kbd-panel">
-      <div class="kbd-panel-title">筆畫數分佈</div>
+    <div class="block">
+      <div class="sect"><h2>筆畫數分佈</h2></div>
       <div id="strokeChart"></div>
     </div>
-    
-    <div class="kbd-panel" style="margin-top:0">
-      <div class="kbd-panel-title">常錯字元</div>
+    <div class="block">
+      <div class="sect"><h2>常錯字元</h2></div>
       <div id="wrongChars" class="review-grid"></div>
     </div>
-  </div>
-
+  </section>
+</main>
 </div>
+
+<!-- 자판 배열 -->
+<div class="modal-overlay" id="kbdModal">
+  <div class="modal" role="dialog" aria-modal="true" aria-label="鍵盤配列選擇">
+    <h2>鍵盤配列選擇</h2>
+    <p>請選擇您實際使用的鍵盤配列。系統將自動將倉頡碼對應到您的鍵盤位置。</p>
+    <button type="button" class="kbd-option selected" id="opt-qwerty" onclick="selectKbd('qwerty')"><span class="name">QWERTY</span><span class="desc">標準配列，最常見</span><span class="kbd-option-check">✓</span></button>
+    <button type="button" class="kbd-option" id="opt-colemak" onclick="selectKbd('colemak')"><span class="name">Colemak</span><span class="desc">人體工學優化配列</span><span class="kbd-option-check"></span></button>
+    <button type="button" class="kbd-option" id="opt-dvorak" onclick="selectKbd('dvorak')"><span class="name">Dvorak</span><span class="desc">母音優化配列</span><span class="kbd-option-check"></span></button>
+    <button type="button" class="btn primary" onclick="closeKbdModal()">確定</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
 
 <script>
 // ============================================================
@@ -1290,7 +386,7 @@ function setMode(mode) {
   practiceMode = mode;
   document.getElementById('modeBtn-all').classList.toggle('active', mode === 'all');
   document.getElementById('modeBtn-common').classList.toggle('active', mode === 'common');
-  showToast(mode === 'common' ? '切換至常用漢字模式 ⭐' : '切換至全部字元模式 🌐');
+  showToast(mode === 'common' ? '切換至常用漢字模式' : '切換至全部字元模式');
   nextChar();
 }
 
@@ -1415,7 +511,7 @@ function checkAnswer() {
       masteredSet.add(currentChar);
     }
     
-    setFeedback('correct', '✓ 正確！');
+    setFeedback('correct', '正確！');
     
     // Reveal radicals only on correct
     buildRadicalsResult(currentCode, true);
@@ -1438,7 +534,7 @@ function checkAnswer() {
     masteredSet.delete(currentChar);
     
     const correctDisplay = currentCode.split('').map(k=>getDisplayKeyForQwerty(k).toUpperCase()).join('');
-    setFeedback('wrong', `✗ 正確碼為：${correctDisplay}`);
+    setFeedback('wrong', `正確碼為：${correctDisplay}`);
     
     // Keep radical chips hidden on wrong — don't reveal the answer visually
     highlightKeys('');
@@ -1605,6 +701,7 @@ let reviewFilter = 'all';
 
 function filterReview(f) {
   reviewFilter = f;
+  document.querySelectorAll('#reviewFilters button').forEach(b => b.classList.toggle('active', b.dataset.filter === f));
   buildReview();
 }
 
@@ -1618,7 +715,7 @@ function buildReview() {
   
   const grid = document.getElementById('reviewGrid');
   if(list.length === 0) {
-    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">📖</div><div class="empty-text">還沒有練習記錄</div></div>`;
+    grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-text">還沒有練習記錄</div></div>`;
     return;
   }
   
@@ -1670,7 +767,7 @@ function buildStats() {
   
   const wrongGrid = document.getElementById('wrongChars');
   if(wrongList.length === 0) {
-    wrongGrid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-icon">🎉</div><div class="empty-text">沒有錯誤記錄</div></div>`;
+    wrongGrid.innerHTML = `<div class="empty-state" style="grid-column:1/-1"><div class="empty-text">沒有錯誤記錄</div></div>`;
   } else {
     wrongGrid.innerHTML = wrongList.map(([c,cnt])=>{
       const code = CANGJIE_DATA[c];
@@ -1678,7 +775,7 @@ function buildStats() {
       return `<div class="review-item" onclick="jumpToChar('${c}')" style="position:relative">
         <span class="char">${c}</span>
         <span class="code-display">${displayCode}</span>
-        <span style="position:absolute;top:4px;right:6px;font-size:9px;font-weight:700;color:var(--error)">${cnt}</span>
+        <span class="cnt">${cnt}</span>
       </div>`;
     }).join('');
   }

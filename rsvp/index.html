@@ -353,6 +353,17 @@ button, input, textarea { font: inherit; color: inherit; }
   }
 }
 
+/* ── 손가락으로 누르는 기기: 보이는 크기는 그대로 두고 누르는 자리만 넓힌다 ── */
+@media (pointer: coarse) {
+  .tbtn { line-height: 2.75rem; }
+  .head a, .head .tbtn { margin: -14px 0; padding: 14px 0; }
+  .round { width: 2.75rem; height: 2.75rem; }
+  .prefs { gap: 0; }
+  .stepper { gap: 0; }
+  .statusbar { gap: 5px; }
+  .statusbar .slider { width: min(220px, 22vw); }
+}
+
 /* TypeSquare 가 미리 받아 둘 글자 (보이지 않게. display:none 은 쓰지 않는다) */
 .ts-glyphs {
   position: absolute;
