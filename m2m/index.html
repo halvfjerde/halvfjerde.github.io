@@ -8,46 +8,45 @@
 <link rel="stylesheet" href="/fonts/sans/sans.css?v=1">
 <link rel="stylesheet" href="/fonts/un/undotum.css?v=2">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Spline+Sans+Mono:wght@400&display=swap">
-<link rel="stylesheet" href="/house.css?v=1">
+<link rel="stylesheet" href="/house.css?v=2">
 <style>
 :root { --accent-h: 255; --measure: 72rem; }
 
-/* 설정 한 줄 */
-.settings { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-1) var(--sp-5); margin-top: var(--sp-4); }
+/* 설정: 이름 아래 가운데 한 줄 (다른 사이트의 쪽 줄 자리) */
+.settings { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--sp-1) var(--sp-5); margin-top: var(--sp-3); }
 .settings .ns { display: inline-flex; align-items: center; gap: .55rem; }
 .settings .ns .input { width: 6rem; }
 .title-line { margin-top: var(--sp-3); }
 
 /* 두 쪽: 왼쪽이 원문, 오른쪽이 결과. 높이는 화면에 맞춘다 */
-.grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); margin-top: var(--sp-5); }
+.grid { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-5); margin-top: var(--sp-4); }
 .pane { display: flex; flex-direction: column; min-width: 0; }
-.pane textarea { flex: 1; display: block; width: 100%; min-height: max(20rem, 100svh - 21rem); margin-top: var(--sp-3); padding: var(--sp-3); border: var(--edge); border-radius: var(--radius); background: var(--color-bg); resize: vertical; font-family: var(--font-mono); font-size: 13px; line-height: 1.65; }
+.pane textarea { flex: 1; display: block; width: 100%; min-height: max(18rem, 100svh - 26rem); margin-top: var(--sp-3); padding: var(--sp-3); border: var(--edge); border-radius: var(--radius); background: var(--color-bg); resize: vertical; font-family: var(--font-mono); font-size: 13px; line-height: 1.65; }
 .pane textarea::placeholder { color: var(--color-muted-4); }
 .pane textarea:focus { outline: none; border-color: var(--color-accent); }
 
 /* 바꾼 것의 수: 없는 것은 흐리게 */
-.status-strip { display: flex; flex-wrap: wrap; gap: var(--sp-1) var(--sp-4); margin-top: var(--sp-4); color: var(--color-muted-4); font-size: var(--fs-caption); }
+.status-strip { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1) var(--sp-4); margin-top: var(--sp-4); color: var(--color-muted-4); font-size: var(--fs-caption); }
 .badge { display: inline-flex; flex-direction: row-reverse; gap: .35em; }
 .badge b { font-weight: 400; font-variant-numeric: lining-nums tabular-nums; }
 .badge.active { color: var(--color-text); }
 .badge.active b { color: var(--color-accent); font-family: var(--font-gothic-b); font-weight: 700; font-synthesis: none; }
-
-.foot { margin-top: var(--sp-5); padding-top: var(--sp-3); border-top: var(--hair); color: var(--color-muted-2); font-size: var(--fs-caption); }
 
 @media (max-width: 720px) {
   .grid { grid-template-columns: 1fr; }
   .pane textarea { min-height: 16rem; font-size: 16px; }   /* iOS 가 화면을 확대하지 않게 */
   .settings { flex-direction: column; align-items: stretch; gap: 0; }
   .settings .ns { justify-content: space-between; }
+  .status-strip { justify-content: start; }
 }
 </style>
 </head>
 <body>
 
 <div class="page">
-<header class="head">
+<header class="mast">
+  <a class="side" href="https://halv.kr/">halv.kr</a>
   <h1>MD → MediaWiki 변환기</h1>
-  <a href="https://halv.kr/">@halvfjerde</a>
 </header>
 
 <main>
@@ -72,7 +71,7 @@
   <div class="status-strip" id="statusStrip"></div>
 </main>
 
-<footer class="foot">모든 변환은 브라우저 내에서만 처리되며, 어디로도 전송되지 않습니다.</footer>
+<footer class="colophon">모든 변환은 브라우저 내에서만 처리되며, 어디로도 전송되지 않습니다.<br>© 2026 halvfjerde</footer>
 </div>
 
 <script>

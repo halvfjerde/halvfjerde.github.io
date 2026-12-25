@@ -10,10 +10,11 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700&family=Noto+Serif+TC:wght@400&display=swap">
 <link rel="stylesheet" href="/fonts/sans/sans.css?v=1">
-<link rel="stylesheet" href="/house.css?v=1">
+<link rel="stylesheet" href="/house.css?v=2">
 <style>
 :root {
   --accent-h: 244;
+  --measure: 40rem;
   --font-gothic: "Halv Sans", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   --font-gothic-b: "Halv Sans B", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
   --font-song: "Songti TC", "Noto Serif TC", "Noto Serif CJK TC", serif;
@@ -23,32 +24,26 @@
   --ok: oklch(var(--accent-l) var(--accent-c) 141);
 }
 
-/* ══ 柱 아래의 쪽 셋: 글자만 ══ */
-.tabs { display: flex; gap: var(--sp-5); margin-bottom: var(--sp-3); }
-.nav-tab { position: relative; min-height: 2.75rem; padding: 0; border: 0; background: none; color: var(--color-muted-2); font-size: var(--fs-body); }
-.nav-tab:hover { color: var(--color-accent); }
-.nav-tab.active { color: var(--color-text); font-family: var(--font-gothic-b); font-weight: 700; }
-.nav-tab.active::after { content: ""; position: absolute; left: 0; right: 0; bottom: .45rem; border-bottom: 2px solid var(--color-accent); }
-.kbd-select { margin: -.9rem 0; padding: .9rem 0; border: 0; background: none; color: inherit; }
-.kbd-select:hover { color: var(--color-accent); }
-
-/* ══ 오늘의 수: 한 줄과 가는 막대 ══ */
-.tally { display: flex; align-items: baseline; gap: var(--sp-3); color: var(--color-muted-2); font-size: var(--fs-caption); white-space: nowrap; }
+/* ══ 맨 아래 줄 ══ */
+body { padding-bottom: 3.25rem; }
+main { margin-top: var(--sp-2); }
 .tally b { margin-left: .3em; color: var(--color-text); font-family: var(--font-gothic-b); font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
-.tally .goal { margin-left: auto; }
-.tally .goal b { color: var(--color-accent); }
-.progress { height: 3px; margin: var(--sp-2) 0 var(--sp-4); background: var(--color-border); }
-.progress-bar-fill { height: 100%; background: var(--color-accent); transition: width .4s ease; }
+.track { min-width: 2.5rem; }
+@media (max-width: 480px) { .statusbar .wide { display: none; } }
+
 .mode-count { margin-left: .35em; color: var(--color-muted-4); font-family: var(--font-gothic); font-size: var(--fs-caption); font-weight: 400; }
 .seg button.active .mode-count { color: inherit; }
 
-/* ══ 문제: 바탕을 깐 한 칸에 글자 하나 ══ */
-.sheet { display: grid; justify-items: center; align-content: center; gap: var(--sp-2); min-height: 16rem; margin-top: var(--sp-3); padding: var(--sp-4) var(--sp-3); border: var(--hair); border-radius: var(--radius); background: var(--color-bg-alt); }
+/* ══ 문제: 왼쪽에 바탕을 깐 글자 한 칸, 오른쪽에 답 ══ */
+.drill { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: var(--sp-5); margin-top: var(--sp-4); }
+.sheet { display: grid; justify-items: center; align-content: center; gap: var(--sp-2); min-height: 15rem; padding: var(--sp-3); border: var(--hair); border-radius: var(--radius); background: var(--color-bg-alt); }
+.reply { display: grid; align-content: space-between; gap: var(--sp-2); }
+.hints { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); min-height: 3.1rem; }
 .char-display { font-family: var(--font-song); font-size: 6.25rem; font-weight: 400; line-height: 1.1; user-select: none; -webkit-user-select: none; }
 .char-display.pop { animation: pop .22s ease-out; }
 @keyframes pop { from { opacity: .2; transform: scale(.92); } }
 .char-unicode { color: var(--color-muted-4); font-size: var(--fs-caption); line-height: 1.3; }
-.radical-row { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-1); min-height: 3.1rem; }
+.radical-row { display: flex; flex-wrap: wrap; gap: var(--sp-1); min-height: 3.1rem; }
 .radical-chip { display: grid; justify-items: center; align-content: center; min-width: 2.6rem; padding: .25rem .4rem; border: var(--edge); border-radius: var(--radius); background: var(--color-bg); line-height: 1.25; }
 .radical-chip.hidden-chip { border-style: dashed; background: none; }
 .radical-char { font-size: 1.125rem; }
@@ -58,7 +53,7 @@
 .radical-chip.correct .radical-key, .radical-chip.wrong .radical-key { color: inherit; }
 
 /* ══ 답: 칸 하나, 맞고 틀림, 단추 둘 ══ */
-.answer { position: relative; margin-top: var(--sp-3); }
+.answer { position: relative; }
 .cangjie-input { width: 100%; height: 3.1rem; padding: 0 2.75rem; border: var(--edge); border-radius: var(--radius); background: var(--color-bg); text-align: center; font-size: 1.25rem; caret-color: var(--color-accent); }
 .cangjie-input::placeholder { color: var(--color-muted-4); font-size: 1rem; }
 .cangjie-input:focus { outline: none; border-color: var(--color-accent); box-shadow: 0 0 0 1px var(--color-accent); }
@@ -108,63 +103,50 @@
 .chart-bar-fill { position: relative; height: .6rem; background: var(--color-accent); }
 .chart-bar-val { position: absolute; left: calc(100% + .45rem); top: 50%; transform: translateY(-50%); font-size: var(--fs-caption); font-variant-numeric: lining-nums tabular-nums; }
 
-/* ══ 창과 알림 ══ */
-.modal-overlay { display: none; position: fixed; inset: 0; z-index: 20; align-items: center; justify-content: center; padding: var(--sp-4); background: color-mix(in srgb, #1c1b18 32%, transparent); }
-.modal-overlay.show { display: flex; }
-.modal { width: 100%; max-width: 24rem; padding: var(--sp-5) var(--sp-4) var(--sp-4); border-top: 2px solid var(--color-accent); background: var(--color-bg); }
-.modal h2 { font-family: var(--font-gothic-b); font-size: 1.1875rem; font-weight: 700; line-height: 1.4; }
-.modal p { margin: var(--sp-1) 0 var(--sp-3); color: var(--color-muted-2); }
-.kbd-option { display: grid; grid-template-columns: 6rem 1fr 1.2rem; align-items: center; width: 100%; min-height: 2.9rem; padding: 0; border: 0; border-top: var(--hair); background: none; text-align: left; }
-.kbd-option .desc { color: var(--color-muted-2); font-size: var(--fs-caption); }
-.kbd-option:hover .name, .kbd-option.selected .name, .kbd-option-check { color: var(--color-accent); }
-.kbd-option.selected .name { font-family: var(--font-gothic-b); font-weight: 700; }
-.modal .btn { width: 100%; min-height: 2.75rem; margin-top: var(--sp-3); }
-.toast { position: fixed; left: 50%; bottom: var(--sp-5); z-index: 30; padding: .5rem .9rem; border-radius: var(--radius); background: var(--color-text); color: var(--color-bg); white-space: nowrap; opacity: 0; transform: translate(-50%, 8px); transition: opacity .2s, transform .2s; pointer-events: none; }
+/* ══ 알림 ══ */
+.toast { position: fixed; left: 50%; bottom: calc(3.25rem + var(--sp-3)); z-index: 30; padding: .5rem .9rem; border-radius: var(--radius); background: var(--color-text); color: var(--color-bg); white-space: nowrap; opacity: 0; transform: translate(-50%, 8px); transition: opacity .2s, transform .2s; pointer-events: none; }
 .toast.show { opacity: 1; transform: translate(-50%, 0); }
 
-@media (max-width: 480px) {
-  .page { padding-top: var(--sp-3); }
-  .sheet { min-height: 13.5rem; }
+@media (max-width: 600px) {
+  .drill { grid-template-columns: 1fr; gap: var(--sp-3); margin-top: var(--sp-3); }
+  .sheet { min-height: 9.5rem; }
   .char-display { font-size: 5rem; }
+  .block { margin-top: var(--sp-4); }
 }
 </style>
 </head>
 <body>
 <div class="page">
 
-<header class="head">
+<header class="mast">
+  <a class="side" href="https://halv.kr/">halv.kr</a>
   <h1>倉頡練習</h1>
-  <button type="button" class="kbd-select" onclick="openKbdModal()">鍵盤：<span id="kbdLabel">QWERTY</span></button>
-</header>
-<nav class="tabs">
+<nav>
   <button class="nav-tab active" onclick="switchTab('practice')">練習</button>
   <button class="nav-tab" onclick="switchTab('review')">字庫</button>
   <button class="nav-tab" onclick="switchTab('stats')">統計</button>
 </nav>
+</header>
 
 <main>
   <!-- 練習 -->
   <section id="tab-practice">
-    <p class="tally">
-      <span>已練習<b id="stat-total">0</b></span>
-      <span>正確<b id="stat-correct">0</b></span>
-      <span>連續<b id="stat-streak">0</b></span>
-      <span class="goal">今日進度<b id="progress-pct">0%</b></span>
-    </p>
-    <div class="progress"><div class="progress-bar-fill" id="progress-fill" style="width:0%"></div></div>
-
     <div class="seg">
       <button class="active" id="modeBtn-all" onclick="setMode('all')">全部字元<span class="mode-count" id="modeCount-all">20,910</span></button>
       <button id="modeBtn-common" onclick="setMode('common')">常用漢字<span class="mode-count" id="modeCount-common">1,436</span></button>
     </div>
 
+    <!-- 넓은 화면: 왼쪽에 글자, 오른쪽에 답. 좁은 화면: 위아래 -->
+    <div class="drill">
     <div class="sheet">
       <div class="char-display" id="charDisplay">一</div>
       <div class="char-unicode" id="charUnicode">U+4E00</div>
+    </div>
+    <div class="reply">
+    <div class="hints">
       <div class="radical-row" id="radicalRow"></div>
       <button class="btn" onclick="toggleHint()" id="hintBtn">顯示提示</button>
     </div>
-
     <div class="answer">
       <input type="text" class="cangjie-input" id="cangjieInput" aria-label="輸入倉頡碼" placeholder="輸入倉頡碼" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" maxlength="9">
       <button type="button" class="input-clear" onclick="clearInput()" aria-label="清除">×</button>
@@ -173,6 +155,8 @@
     <div class="acts">
       <button class="btn" onclick="skipChar()">跳過</button>
       <button class="btn primary" onclick="checkAnswer()">確認</button>
+    </div>
+    </div>
     </div>
 
     <div class="block" id="kbdPanel">
@@ -210,19 +194,25 @@
     </div>
   </section>
 </main>
+<p class="colophon">© 2026 halvfjerde</p>
 </div>
 
-<!-- 자판 배열 -->
-<div class="modal-overlay" id="kbdModal">
-  <div class="modal" role="dialog" aria-modal="true" aria-label="鍵盤配列選擇">
-    <h2>鍵盤配列選擇</h2>
-    <p>請選擇您實際使用的鍵盤配列。系統將自動將倉頡碼對應到您的鍵盤位置。</p>
-    <button type="button" class="kbd-option selected" id="opt-qwerty" onclick="selectKbd('qwerty')"><span class="name">QWERTY</span><span class="desc">標準配列，最常見</span><span class="kbd-option-check">✓</span></button>
-    <button type="button" class="kbd-option" id="opt-colemak" onclick="selectKbd('colemak')"><span class="name">Colemak</span><span class="desc">人體工學優化配列</span><span class="kbd-option-check"></span></button>
-    <button type="button" class="kbd-option" id="opt-dvorak" onclick="selectKbd('dvorak')"><span class="name">Dvorak</span><span class="desc">母音優化配列</span><span class="kbd-option-check"></span></button>
-    <button type="button" class="btn primary" onclick="closeKbdModal()">確定</button>
+<!-- 맨 아래 줄: 오늘의 수, 나아간 만큼, 자판 배열 -->
+<footer class="statusbar"><div class="statusbar__in">
+  <span class="tally">已練習<b id="stat-total">0</b></span>
+  <span class="tally">正確<b id="stat-correct">0</b></span>
+  <span class="tally">連續<b id="stat-streak">0</b></span>
+  <span class="track" id="progress-fill" role="img" aria-label="今日進度"></span>
+  <span class="tally" title="今日進度"><b id="progress-pct">0%</b></span>
+  <div class="pop" id="kbdPop">
+    <button type="button" id="kbdBtn" onclick="toggleKbd()" aria-expanded="false" aria-controls="kbdPanelPop" title="請選擇您實際使用的鍵盤配列。系統將自動將倉頡碼對應到您的鍵盤位置。"><span class="wide">鍵盤：</span><span id="kbdLabel">QWERTY</span></button>
+    <div class="pop__panel" id="kbdPanelPop" hidden>
+      <button type="button" class="kbd-option selected" id="opt-qwerty" onclick="selectKbd('qwerty')">QWERTY<small>標準配列，最常見</small></button>
+      <button type="button" class="kbd-option" id="opt-colemak" onclick="selectKbd('colemak')">Colemak<small>人體工學優化配列</small></button>
+      <button type="button" class="kbd-option" id="opt-dvorak" onclick="selectKbd('dvorak')">Dvorak<small>母音優化配列</small></button>
+    </div>
   </div>
-</div>
+</div></footer>
 
 <div class="toast" id="toast" role="status"></div>
 
@@ -647,34 +637,26 @@ function updateStats() {
   
   const pct = Math.min(100, Math.round(todayCount/todayGoal*100));
   document.getElementById('progress-pct').textContent = pct + '%';
-  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('progress-fill').style.setProperty('--p', pct + '%');
 }
 
 // ============================================================
 // KEYBOARD SELECT
 // ============================================================
-function openKbdModal() {
-  document.getElementById('kbdModal').classList.add('show');
-}
-
-function closeKbdModal() {
-  document.getElementById('kbdModal').classList.remove('show');
-  buildKbd();
-  if(currentChar) buildRadicals(currentCode, -1);
+function toggleKbd(open = document.getElementById('kbdPanelPop').hidden) {
+  document.getElementById('kbdPanelPop').hidden = !open;
+  document.getElementById('kbdBtn').setAttribute('aria-expanded', open);
 }
 
 function selectKbd(type) {
   currentKbd = type;
-  document.querySelectorAll('.kbd-option').forEach(el => {
-    el.classList.remove('selected');
-    el.querySelector('.kbd-option-check').textContent = '';
-  });
-  const opt = document.getElementById('opt-' + type);
-  opt.classList.add('selected');
-  opt.querySelector('.kbd-option-check').textContent = '✓';
+  document.querySelectorAll('.kbd-option').forEach(el => el.classList.toggle('selected', el.id === 'opt-' + type));
   
   const labels = {qwerty:'QWERTY', colemak:'Colemak', dvorak:'Dvorak'};
   document.getElementById('kbdLabel').textContent = labels[type];
+  buildKbd();
+  if(currentChar) buildRadicals(currentCode, -1);
+  toggleKbd(false);
   
   showToast('已切換至 ' + type.toUpperCase() + ' 配列');
 }
@@ -870,9 +852,8 @@ function updateRadicalDisplay() {
 }
 
 // Close modal on backdrop click
-document.getElementById('kbdModal').addEventListener('click', e => {
-  if(e.target === document.getElementById('kbdModal')) closeKbdModal();
-});
+document.addEventListener('pointerdown', e => { if(!e.target.closest('#kbdPop')) toggleKbd(false); });
+document.addEventListener('keydown', e => { if(e.key === 'Escape') toggleKbd(false); });
 
 // ============================================================
 // INIT

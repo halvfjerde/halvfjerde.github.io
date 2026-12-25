@@ -24,23 +24,24 @@
     <link rel="stylesheet" href="/fonts/sans/sans.css?v=1">
     <link rel="stylesheet" href="/fonts/un/unbatang.css?v=2">
     <link rel="stylesheet" href="/fonts/un/undotum.css?v=2">
-    <link rel="stylesheet" href="/house.css?v=1" data-look="new">
+    <link rel="stylesheet" href="/house.css?v=2" data-look="new">
 
     <!-- 새 모습 (다른 사이트와 같은 紙面) -->
     <style data-look="new">
         /* 종이·먹·선·글꼴은 /house.css. 강조색만 CurlyBrace 의 주황 */
-        :root { --color-accent: #ef4136; --bar: 3rem; }
+        :root { --color-accent: #ef4136; --bar: 3.25rem; --copy-w: 6.75rem; }
         :root[data-mode="dark"] { --color-accent: #f07952; }
 
         body { display: flex; flex-direction: column; height: 100vh; height: 100dvh; overflow: hidden; }
 
-        /* ── 도구 줄 ── */
-        .toolbar { flex: none; display: flex; align-items: center; gap: 2px; height: var(--bar); padding: 0 var(--sp-4); border-bottom: var(--edge); }
-        .toolbar .logo { width: 160px; margin-right: var(--sp-4); }
-        .tool { min-width: 2.125rem; height: 2.125rem; padding: 0; border: 1px solid transparent; border-radius: var(--radius); background: none; color: var(--color-muted-2); font-size: .9rem; transition: color .15s, border-color .15s; }
+        /* ── 위의 한 줄: 이름, 도구, 모습, 복사. 글 위에 떠 있는 단추는 없다 ── */
+        .toolbar { flex: none; display: flex; align-items: center; height: var(--bar); padding: 0 calc(var(--sp-4) + var(--copy-w) + var(--control) + var(--sp-3)) 0 var(--sp-4); border-bottom: var(--edge); }
+        .toolbar .logo { flex: none; width: 160px; margin-right: var(--sp-4); }
+        .tools { display: flex; align-items: center; gap: 2px; min-width: 0; }
+        .tool { flex: none; min-width: 2.125rem; height: 2.125rem; padding: 0; border: 1px solid transparent; border-radius: var(--radius); background: none; color: var(--color-muted-2); font-size: .9rem; transition: color .15s, border-color .15s; }
         .tool:hover { border-color: var(--color-border-strong); color: var(--color-accent); }
         .note-mode .tool.note { color: var(--color-accent); }
-        .separator { width: 1px; height: 1.1rem; margin: 0 var(--sp-2); background: var(--color-border-strong); }
+        .separator { flex: none; width: 1px; height: 1.1rem; margin: 0 var(--sp-2); background: var(--color-border-strong); }
 
         /* ── 두 쪽: 왼쪽 원문, 오른쪽 미리보기 ── */
         .workspace { flex: 1; min-height: 0; display: flex; }
@@ -50,12 +51,12 @@
         textarea.editor-input { flex: 1; min-width: 0; padding: 2rem 1.5rem 2rem .6rem; border: 0; border-radius: 0; outline: none; resize: none; background: none; color: var(--color-text); font-family: var(--font-mono); font-size: 14px; font-variant: normal; line-height: 1.6; white-space: pre-wrap; scrollbar-width: none; }
         textarea.editor-input::placeholder { color: var(--color-muted-4); }
         textarea.editor-input::-webkit-scrollbar { display: none; }
-        .copy-btn { position: absolute; right: var(--sp-4); bottom: var(--sp-4); z-index: 5; display: grid; place-items: center; width: 2.75rem; height: 2.75rem; padding: 0; border: 0; border-radius: var(--radius); background: var(--color-accent); color: #fff; font-size: 1.05rem; }
+        .copy-btn { position: fixed; top: calc((var(--bar) - var(--control)) / 2); right: var(--sp-4); z-index: 5; display: flex; align-items: center; justify-content: center; gap: .5em; width: var(--copy-w); height: var(--control); padding: 0; border: 0; border-radius: var(--radius); background: var(--color-accent); color: #fff; font-family: var(--font-gothic-b); font-size: var(--fs-ui); font-weight: 700; font-synthesis: none; }
         .copy-btn:hover { background: color-mix(in srgb, var(--color-accent) 86%, var(--color-text)); }
 
-        /* ── 모습 고르기: 넓은 화면은 도구 줄 오른쪽 끝, 좁은 화면은 복사 단추 옆 ── */
-        .theme { position: fixed; top: 0; right: var(--sp-4); z-index: 10; display: grid; align-items: center; height: var(--bar); }
-        .theme-btn { width: 2.125rem; height: 2.125rem; padding: 0; border: 1px solid transparent; border-radius: var(--radius); background: none; color: var(--color-muted-2); font-size: .95rem; }
+        /* ── 모습 고르기: 복사 단추 왼쪽 ── */
+        .theme { position: fixed; top: 0; right: calc(var(--sp-4) + var(--copy-w) + var(--sp-2)); z-index: 10; display: grid; align-items: center; height: var(--bar); }
+        .theme-btn { width: var(--control); height: var(--control); padding: 0; border: 1px solid transparent; border-radius: var(--radius); background: none; color: var(--color-muted-2); font-size: .95rem; }
         .theme-btn:hover, .theme-btn[aria-expanded="true"] { border-color: var(--color-border-strong); color: var(--color-accent); }
         .theme-pop { position: absolute; top: calc(100% + 1px); right: 0; display: grid; gap: var(--sp-2); width: 13.5rem; padding: var(--sp-3); border: var(--edge); border-top: 2px solid var(--color-accent); background: var(--color-bg); box-shadow: 0 6px 18px -10px rgb(0 0 0 / .25); }
 
@@ -170,16 +171,24 @@
 
         /* ── 좁은 화면: 위아래로 ── */
         @media (max-width: 768px) {
-            .toolbar { display: none; }
+            /* 이름은 표만, 도구는 옆으로 민다 */
+            :root { --copy-w: 2.75rem; }
+            .toolbar { padding-left: var(--sp-3); padding-right: calc(var(--sp-3) + var(--copy-w) + var(--control) + var(--sp-2)); }
+            .toolbar .logo { width: 1.75rem; height: 1.75rem; margin-right: var(--sp-2); object-fit: cover; object-position: left; }
+            .tools { flex: 1; gap: 0; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: none; mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent); -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 1.75rem), transparent); padding-right: 1.25rem; }
+            .tools::-webkit-scrollbar { display: none; }
+            .tool { min-width: 2.75rem; height: 2.75rem; }
+            .separator { display: none; }
+            .copy-btn { right: var(--sp-3); }
+            .copy-label { display: none; }
             .workspace { flex-direction: column; }
             .editor-container { border-right: 0; border-bottom: var(--edge); }
             .editor-container, .preview-container { flex: 1 1 50%; min-height: 0; }
             .line-numbers, textarea.editor-input { padding-top: 1.25rem; padding-bottom: 1.25rem; font-size: 16px; }
             .preview-container { padding: 1.25rem 1.25rem 2rem; font-size: 17px; }
             .note-mode .line-numbers { width: 2.9rem; padding: 1.25rem .6rem; font-size: 16px; }
-            .theme { position: absolute; top: auto; right: calc(var(--sp-4) + 2.75rem + var(--sp-2)); bottom: var(--sp-4); height: 2.75rem; }
-            .theme-btn { width: 2.75rem; height: 2.75rem; border: var(--edge); background: var(--color-bg); font-size: 1.05rem; }
-            .theme-pop { top: auto; bottom: calc(100% + var(--sp-2)); right: calc(-2.75rem - var(--sp-2)); }
+            .theme { right: calc(var(--sp-3) + var(--copy-w)); }
+            .theme-pop { right: calc(-1 * var(--copy-w)); }
         }
     </style>
 
@@ -256,6 +265,8 @@
         }
 
         .logo { width: 180px; margin-left: 0.5rem; margin-right: 1rem; }
+        .tools { display: contents; }
+        .copy-label { display: none; }
 
         .tool {
             background: transparent;
@@ -584,6 +595,7 @@
     <div class="toolbar">
 
         <img class="logo" src="../images/services/curlybrace.png" alt="CurlyBrace">
+        <div class="tools">
         <button class="tool" onclick="insertText('**', '**')" title="Bold"><i class="fa-solid fa-bold"></i></button>
         <button class="tool" onclick="insertText('*', '*')" title="Italic"><i class="fa-solid fa-italic"></i></button>
         <button class="tool" onclick="insertText('~~', '~~')" title="Strikethrough"><i class="fa-solid fa-strikethrough"></i></button>
@@ -599,6 +611,7 @@
         <button class="tool" onclick="insertText('\n1. ', '')" title="Numbered List"><i class="fa-solid fa-list-ol"></i></button>
         <button class="tool" onclick="insertText('\n> ', '')" title="Quote"><i class="fa-solid fa-quote-right"></i></button>
         <button class="tool note" onclick="toggleNoteMode()" title="Note Mode"><i class="fa-solid fa-note-sticky"></i></button>
+        </div>
     </div>
 
     <div class="workspace">
@@ -607,7 +620,7 @@
             <textarea id="editor" class="editor-input" spellcheck="false" placeholder="Type here..."></textarea>
             
             <button class="copy-btn" id="copyBtn" onclick="copyToClipboard()" title="Copy All">
-                <i class="fa-solid fa-copy"></i>
+                <i class="fa-solid fa-copy"></i><span class="copy-label">Copy All</span>
             </button>
             <div class="theme" id="theme">
                 <button type="button" class="theme-btn" id="themeBtn" title="Theme" aria-label="Theme" aria-expanded="false" aria-controls="themePop"><i class="fa-solid fa-circle-half-stroke"></i></button>
@@ -689,12 +702,12 @@
             const textToCopy = editor.value;
             navigator.clipboard.writeText(textToCopy).then(() => {
 
-                const originalIcon = copyBtn.innerHTML;
-                copyBtn.innerHTML = '<i class="fa-solid fa-check"></i>';
+                const icon = copyBtn.querySelector('i');
+                icon.className = 'fa-solid fa-check';
                 copyBtn.classList.add('done');
                 
                 setTimeout(() => {
-                    copyBtn.innerHTML = '<i class="fa-solid fa-copy"></i>';
+                    icon.className = 'fa-solid fa-copy';
                     copyBtn.classList.remove('done');
                 }, 1500);
             }).catch(err => {
