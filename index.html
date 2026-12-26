@@ -445,13 +445,9 @@
             <a class="row" style="--h: 6" href="https://d.halv.kr" target="_blank" rel="noopener">
               <span class="row-name"><span data-l="ko">인공어 사전</span><span data-l="ja">人工言語辞典</span></span><span class="row-lead"></span>
             </a>
-            <a class="row" style="--h: 98" href="https://g.halv.kr/ilodici" target="_blank" rel="noopener">
-              <span class="row-name">Ылодысъ <small data-l="ko">일로디스</small><small data-l="ja">イロディス</small></span><span class="row-lead"></span>
-              <span class="row-desc"><span data-l="ko">카드 게임</span><span data-l="ja">カードゲーム</span></span>
-            </a>
-            <a class="row" style="--h: 321" href="https://g.halv.kr/jin" target="_blank" rel="noopener">
-              <span class="row-name">Цинит <small data-l="ko">진</small><small data-l="ja">陣</small></span><span class="row-lead"></span>
-              <span class="row-desc"><span data-l="ko">보드 게임</span><span data-l="ja">ボードゲーム</span></span>
+            <a class="row" style="--h: 98" href="https://g.halv.kr/" target="_blank" rel="noopener" data-games>
+              <span class="row-name"><span data-l="ko">게임</span><span data-l="ja">ゲーム</span></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">일로디스, 진, 장기, 칩</span><span data-l="ja">イロディス・陣・チャンギ・チップ</span></span>
             </a>
             <a class="row" style="--h: 247" href="https://y.halv.kr/" target="_blank" rel="noopener">
               <span class="row-name"><span data-l="ko">유셰레카수도학원</span><span data-l="ja">ユシェレカ首都学院</span></span><span class="row-lead"></span>
@@ -606,9 +602,12 @@
       document.documentElement.dataset.lang = lang;
       document.documentElement.lang = lang;
       if (save) { try { localStorage.setItem('halv-lang', lang); } catch (e) {} }
+      /* g.halv.kr 은 저장한 언어를 볼 수 없으므로 주소로 알려 준다 */
+      document.querySelector('[data-games]').href = `https://g.halv.kr/?lang=${lang}`;
       /* TypeSquare 는 보이는 글자만 받아 오므로, 언어를 바꾸면 다시 부른다 */
       if (window.Ts && Ts.loadFont) Ts.loadFont();
     }
+    setLang(document.documentElement.dataset.lang === 'ja' ? 'ja' : 'ko');
     langToggle.addEventListener('click', () => {
       setLang(document.documentElement.dataset.lang === 'ja' ? 'ko' : 'ja', true);
     });
