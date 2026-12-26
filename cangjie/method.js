@@ -27,13 +27,3 @@ export const sucheng = {
     { name: '全部字元', note: '', items: all, mixed: true },
   ],
 };
-
-/* 배열: 찍힌 글자 → QWERTY 자리. 倉頡碼는 자리로 정해져 있다 */
-const lay = (s) => Object.fromEntries([...s].map((c, i) => [c, 'qwertyuiopasdfghjkl;zxcvbnm'[i]]));
-export const LAYOUTS = {
-  qwerty: null,
-  colemak: lay('qwfpgjluy;arstdhneiozxcvbkm'),
-  dvorak: lay("',.pyfgcrlaoeuidhtns;qjkxbm"),
-};
-export const toQwerty = (kbd, c) => (LAYOUTS[kbd] ? LAYOUTS[kbd][c] : /^[a-z]$/.test(c) ? c : undefined);
-export const printed = (kbd, q) => (LAYOUTS[kbd] ? Object.keys(LAYOUTS[kbd]).find((c) => LAYOUTS[kbd][c] === q) : q).toUpperCase();

@@ -1,15 +1,17 @@
 /* 倉頡練習 — 화면. 진행은 /typing/recall.js */
-import { $, $$, tabs, popover, stages, seg, typing, bars } from '/typing/frame.js';
+import { $, tabs, stages, seg, typing, bars } from '/typing/frame.js';
 import { board } from '/typing/board.js';
 import { recall } from '/typing/recall.js';
 import { read, write } from '/typing/memory.js';
-import { cangjie, sucheng, RADICAL, ROWS, toQwerty, printed } from './method.js';
+import { layout } from '/typing/layout.js';
+import { cangjie, sucheng, RADICAL, ROWS } from './method.js';
 
 const GOAL = 50, METHODS = { cangjie, sucheng };
-let kbd = read('typing.kbd', 'qwerty'), which = read('typing.cj', 'cangjie'), filter = 'all', T, keys, drawStage;
+let which = read('typing.cj', 'cangjie'), filter = 'all', T, keys, drawStage;
+const kbd = layout(() => { if (T) { build(); draw(T); } });
 
-const shown = (code) => [...code].map((k) => printed(kbd, k)).join('');
-const chip = (k, cls = '') => `<div class="chip ${cls}">${k ? `<span>${RADICAL[k]}</span><small>${printed(kbd, k)}</small>` : ''}</div>`;
+const shown = (code) => [...code].map(kbd.label).join('');
+const chip = (k, cls = '') => `<div class="chip ${cls}">${k ? `<span>${RADICAL[k]}</span><small>${kbd.label(k)}</small>` : ''}</div>`;
 
 /* ── 練習 ── */
 function draw(G, judged) {
@@ -37,10 +39,8 @@ function type(q) { keys.flash(q); T.type(q); }
 function build() {
   keys = board($('#keys'), {
     label: '倉頡鍵盤', onKey: type,
-    rows: ROWS.map((r) => [...r].map((q) => ({ id: q, cls: /[fj]/.test(q) ? 'index' : '', html: `<span>${RADICAL[q]}</span><small>${printed(kbd, q)}</small>` }))),
+    rows: ROWS.map((r) => [...r].map((q) => ({ id: q, cls: /[fj]/.test(q) ? 'index' : '', html: `<span>${RADICAL[q]}</span><small>${kbd.label(q)}</small>` }))),
   });
-  $('#kbd').textContent = { qwerty: 'QWERTY', colemak: 'Colemak', dvorak: 'Dvorak' }[kbd];
-  for (const b of $$('#kbds button')) b.classList.toggle('selected', b.value === kbd);
 }
 const made = {};
 function start() { T?.pause(); T = made[which] ||= recall(METHODS[which], { draw }); window.cangjie = T; T.next(); }
@@ -49,9 +49,8 @@ document.addEventListener('keydown', (e) => {
   if (!typing(e)) return;
   if (e.key === 'Backspace') { e.preventDefault(); return T.erase(); }
   if (e.key === 'Enter') { e.preventDefault(); return T.state === 'right' ? T.next() : undefined; }
-  // 中文輸入法이 켜져 있으면 e.key 대신 자리로 읽는다
-  const q = e.key.length === 1 ? toQwerty(kbd, e.key.toLowerCase()) : /^Key[A-Z]$/.test(e.code) ? e.code[3].toLowerCase() : undefined;
-  if (q && q !== ';' && !e.repeat) { e.preventDefault(); type(q); }
+  const q = kbd.seat(e);
+  if (q && !e.repeat) { e.preventDefault(); type(q); }
 });
 $('#hint').onclick = (e) => { e.currentTarget.blur(); T.reveal(); };
 $('#skip').onclick = (e) => { e.currentTarget.blur(); T.skip(); };
@@ -79,8 +78,6 @@ seg($('#filter'), () => filter, (v) => { filter = v; review(); });
 /* ── 시작 ── */
 const go = tabs((name) => { if (name === 'review') review(); if (name === 'stats') stats(); });
 drawStage = stages({ list: () => T.progress(), now: () => T.m.stage, pick: (k) => T.setStage(k) });
-const pop = popover($('#kbdBtn'), $('#kbds'));
-$('#kbds').onclick = (e) => { const b = e.target.closest('button'); if (b) { kbd = b.value; write('typing.kbd', kbd); build(); draw(T); pop(false); } };
 seg($('#which'), () => which, (v) => { which = v; write('typing.cj', v); start(); });
 build();
 start();
