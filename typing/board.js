@@ -11,7 +11,8 @@ export function board(el, { rows, thumbs = [], label = '', onKey = null, onThumb
     + (thumbs.length ? `<div class="krow thumbs">${thumbs.map((t) => `<button type="button" tabindex="-1" class="key thumb" data-thumb="${t.id}">${t.html}</button>`).join('')}</div>` : '');
   const find = (id) => el.querySelector(`[data-key="${id}"]`), thumb = (id) => el.querySelector(`[data-thumb="${id}"]`);
 
-  if (onKey) el.addEventListener('pointerdown', (e) => {
+  // 같은 자리에 다시 그릴 수 있으므로 (배열을 바꿀 때) 듣는 이는 하나만 둔다
+  el.onpointerdown = !onKey ? null : (e) => {
     const k = e.target.closest('[data-key]'), t = e.target.closest('[data-thumb]');
     if (!k && !t) return;
     e.preventDefault();
@@ -20,8 +21,8 @@ export function board(el, { rows, thumbs = [], label = '', onKey = null, onThumb
     const up = (u) => { if (u.pointerId !== e.pointerId) return; onThumb(t.dataset.thumb, false); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); };
     addEventListener('pointerup', up);
     addEventListener('pointercancel', up);
-  });
-  el.addEventListener('contextmenu', (e) => e.preventDefault());
+  };
+  el.oncontextmenu = (e) => e.preventDefault();
 
   return {
     /** 누를 키에 불을 켠다 */

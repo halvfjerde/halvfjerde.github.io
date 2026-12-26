@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>イズミ30×3 練習</title>
-<meta name="description" content="仮名直接入力の配列、イズミ30×3の練習">
+<title>イズミ練習</title>
+<meta name="description" content="仮名直接入力の配列、イズミ30×3とイズミ84の練習">
 <meta name="color-scheme" content="light dark">
 <!-- 글꼴: 고딕 石井ゴシック·Halv Sans, 明朝 石井明朝·Newsreader (RSVP 와 같다) -->
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -36,16 +36,25 @@
 #kana .no { border-color: var(--color-danger); color: var(--color-danger); }
 #then { min-height: 1.4em; color: var(--color-muted-4); font-size: var(--fs-caption); }
 
+/* 배열 고르기 */
+#which { margin-bottom: var(--sp-2); }
+
 /* 자판: 가운데를 조금 벌린다. 키마다 세 층의 글자, 지금 층이 가운데에 크게 */
 .keys { --mid: 8px; }
 .key { flex-basis: calc((100% - 45px - var(--mid)) / 10); height: 3.1rem; }
 .key:nth-child(6) { margin-left: var(--mid); }
+/* 보통 자판 (84): 벌리지 않고, 줄마다 진짜 자판만큼 (¼·¾키) 오른쪽으로 비낀다 */
+.stagger { --u: calc((100% - 45px) / 10.75); }
+.stagger .krow { justify-content: start; }
+.stagger .key { flex-basis: var(--u); margin-left: 0; }
+.stagger .krow:nth-child(2) .key:first-child { margin-left: calc(var(--u) * .25); }
+.stagger .krow:nth-child(3) .key:first-child { margin-left: calc(var(--u) * .75); }
+.stagger .thumbs { justify-content: space-between; }
 #keys .key span { position: absolute; left: 0; right: 0; bottom: .22rem; color: var(--color-muted-4); font-size: .6875rem; line-height: 1; transition: none; }
 #keys .k0, #keys .k1 { text-align: left; padding-left: .3rem; }
 #keys .k2 { text-align: right; padding-right: .3rem; }
 #keys[data-layer="2"] .k0 { visibility: hidden; }
 #keys[data-layer="0"] .k0, #keys[data-layer="1"] .k1, #keys[data-layer="2"] .k2 { bottom: 1.15rem; padding: 0; color: var(--color-text); font-size: 1.125rem; text-align: center; visibility: visible; }
-.home .k0, .home .k { font-family: var(--font-gothic-b); font-weight: 700; font-synthesis: none; }
 .blind .key span { visibility: hidden !important; }
 .thumbs { margin-top: 1px; }
 .thumbs .thumb { flex: 0 1 calc(35% - 5px); display: flex; align-items: center; justify-content: center; gap: .6em; height: 2.75rem; }
@@ -74,7 +83,8 @@
   #kana.long { font-size: 1.3rem; }
   .keys, .krow { gap: 4px; }
   .keys { --mid: 5px; margin-top: var(--sp-3); }
-  .key { flex-basis: calc((100% - 36px - var(--mid)) / 10); height: 3.5rem; }
+  .key { flex-basis: calc((100% - 36px - var(--mid)) / 10); height: 3.25rem; }
+  .stagger { --u: calc((100% - 36px) / 10.75); }
   #keys[data-layer="0"] .k0, #keys[data-layer="1"] .k1, #keys[data-layer="2"] .k2 { bottom: 1.4rem; }
   #keys .key .k1 { padding-left: .15rem; } #keys .key .k2 { padding-right: .15rem; }
   .thumbs .thumb { flex-basis: 50%; }
@@ -85,7 +95,7 @@
 <div class="page">
 <header class="mast">
   <a class="side" href="/tools/">道具</a>
-  <h1>イズミ30×3</h1>
+  <h1>イズミ練習</h1>
   <nav>
     <button type="button" data-tab="practice">練習</button>
     <button type="button" data-tab="layout">配列</button>
@@ -94,6 +104,8 @@
 </header>
 
 <main>
+  <div class="seg" id="which" role="group" aria-label="配列"><button type="button" value="izumi">イズミ30×3</button><button type="button" value="izumi84">イズミ84</button></div>
+
   <section data-page="practice">
     <div class="staged"><button type="button" id="stage" aria-expanded="false" aria-controls="stages"></button><button type="button" id="onward" hidden>次の段階へ</button><div id="stages" hidden></div></div>
     <div class="sheet"><div id="word"></div><div id="kana"></div><div id="then"></div></div>
@@ -104,11 +116,15 @@
     <div id="maps"></div>
     <div class="block"><div class="sect"><h2>規則</h2></div>
       <ul class="rules">
-        <li>Spaceを押している間は左Shift、Backspaceを押している間は右Shift。短く押すと、それぞれ変換と確定になる。</li>
-        <li>濁音はすべて左Shift層にある。小書きと半濁音は、「ょ」「ゅ」を除いて右Shift層にある。</li>
+        <li data-for="izumi">Spaceを押している間は左Shift、Backspaceを押している間は右Shift。短く押すと、それぞれ変換と確定になる。</li>
+        <li data-for="izumi84">ふつうのキーボードの左Shiftと右Shiftをそのまま使う。</li>
+        <li data-for="izumi84">左Shift層ではQ・A・Z、右Shift層ではP・;・/が空いている。Shiftを押す小指の受け持ちのキーに当たる。</li>
+        <li data-for="izumi">濁音はすべて左Shift層にある。小書きと半濁音は、「ょ」「ゅ」を除いて右Shift層にある。</li>
+        <li data-for="izumi84">濁音は「じ」を除いて左Shift層にある。小書きと半濁音は、「ょ」「ゅ」を除いて右Shift層にある。</li>
         <li>か→が、つ→づ→っ、は→ば→ぱ のように、変形はなるべく元の仮名と同じキーに重なる。</li>
-        <li>★はカタカナ変換キー、太字はホームポジション。下に線のある2つのキーに人差し指を置く。</li>
-        <li>設計とほかの方式との比較は、<a href="https://w.halv.kr/%E3%82%A4%E3%82%BA%E3%83%9F30%C3%973" target="_blank" rel="noopener">쩌모위키の「イズミ30×3」</a>にある。</li>
+        <li>下に線のある2つのキーに人差し指を置く。</li>
+        <li data-for="izumi">★はカタカナ変換キー。</li>
+        <li data-for="izumi">設計とほかの方式との比較は、<a href="https://w.halv.kr/%E3%82%A4%E3%82%BA%E3%83%9F30%C3%973" target="_blank" rel="noopener">쩌모위키の「イズミ30×3」</a>にある。</li>
       </ul>
     </div>
   </section>
@@ -118,7 +134,7 @@
     <div class="figures"><div><b id="s-all"></b><span>打った仮名</span></div><div><b id="s-acc"></b><span>正確さ</span></div><div><b id="s-known"></b><span>覚えた仮名</span></div></div>
     <div class="block"><div class="sect"><h2>層の切り替え</h2><span class="side">前の仮名からの時間</span></div><div class="bars" id="s-turns"></div></div>
     <div class="block"><div class="sect"><h2>まちがいの内わけ</h2></div><div class="bars" id="s-slip"></div>
-      <p class="note">「短押しになった」は、SpaceやBackspaceを押したつもりが先に離れて、基本層の仮名になったもの。</p></div>
+      <p class="note" data-for="izumi">「短押しになった」は、SpaceやBackspaceを押したつもりが先に離れて、基本層の仮名になったもの。</p></div>
     <div class="block"><div class="sect"><h2>苦手な仮名</h2><span class="side">遅い、またはまちがえやすい</span></div><div class="cells" id="s-bad"></div></div>
     <p class="note">記録はこのブラウザーにだけ残る。</p>
   </section>
@@ -141,6 +157,6 @@
     </div>
   </div>
 </div></footer>
-<script type="module" src="ui.js?v=2"></script>
+<script type="module" src="ui.js?v=4"></script>
 </body>
 </html>
