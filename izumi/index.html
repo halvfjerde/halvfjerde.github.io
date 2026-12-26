@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>イズミ30×3 練習</title>
+<meta name="description" content="仮名直接入力の配列、イズミ30×3の練習">
+<meta name="color-scheme" content="light dark">
+<!-- 글꼴: 고딕 石井ゴシック·Halv Sans, 明朝 石井明朝·Newsreader (RSVP 와 같다) -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400&family=Zen+Old+Mincho:wght@400&display=swap">
+<link rel="stylesheet" href="/fonts/sans/sans.css?v=1">
+<script src="//typesquare.com/accessor/ko/script/typesquare.js?ee85a1e0da0743cc9ca6031dd3b19c5d" charset="utf-8"></script>
+<link rel="stylesheet" href="/house.css?v=2">
+<link rel="stylesheet" href="/typing/typing.css?v=2">
+<style>
+:root {
+  --accent-h: 124;
+  --font-gothic: "Halv Sans", "IshiiGothic R", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+  --font-gothic-b: "Halv Sans B", "IshiiGothic B", "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+  --font-mincho: "Newsreader", "IshiiMincho Old R", "Zen Old Mincho", "Hiragino Mincho ProN", "Yu Mincho", serif;
+}
+.ts-glyphs .g { font-family: "IshiiGothic R"; }
+.ts-glyphs .b { font-family: "IshiiGothic B"; }
+.ts-glyphs .m { font-family: "IshiiMincho Old R"; }
+
+/* 문제: 보이는 말, 치는 가나, 다음 말 */
+.sheet { min-height: 12.5rem; margin-top: var(--sp-4); gap: var(--sp-3); }
+#word { min-height: 1.5em; color: var(--color-muted); font-size: var(--fs-body); text-align: center; }
+#kana { font-family: var(--font-mincho); font-size: 2.5rem; line-height: 1.5; text-align: center; }
+#kana.long { font-size: 1.5rem; line-height: 1.9; }
+#kana span { display: inline-block; padding: 0 .04em; border-bottom: 2px solid transparent; }
+#kana .done { color: var(--color-muted-4); }
+#kana .now { border-color: var(--color-accent); color: var(--color-accent); }
+#kana .no { border-color: var(--color-danger); color: var(--color-danger); }
+#then { min-height: 1.4em; color: var(--color-muted-4); font-size: var(--fs-caption); }
+
+/* 자판: 가운데를 조금 벌린다. 키마다 세 층의 글자, 지금 층이 가운데에 크게 */
+.keys { --mid: 8px; }
+.key { flex-basis: calc((100% - 45px - var(--mid)) / 10); height: 3.1rem; }
+.key:nth-child(6) { margin-left: var(--mid); }
+#keys .key span { position: absolute; left: 0; right: 0; bottom: .22rem; color: var(--color-muted-4); font-size: .6875rem; line-height: 1; transition: none; }
+#keys .k0, #keys .k1 { text-align: left; padding-left: .3rem; }
+#keys .k2 { text-align: right; padding-right: .3rem; }
+#keys[data-layer="2"] .k0 { visibility: hidden; }
+#keys[data-layer="0"] .k0, #keys[data-layer="1"] .k1, #keys[data-layer="2"] .k2 { bottom: 1.15rem; padding: 0; color: var(--color-text); font-size: 1.125rem; text-align: center; visibility: visible; }
+.home .k0, .home .k { font-family: var(--font-gothic-b); font-weight: 700; font-synthesis: none; }
+.blind .key span { visibility: hidden !important; }
+.thumbs { margin-top: 1px; }
+.thumbs .thumb { flex: 0 1 calc(35% - 5px); display: flex; align-items: center; justify-content: center; gap: .6em; height: 2.75rem; }
+#keys .thumb span { position: static; color: inherit; font-size: var(--fs-ui); padding: 0; }
+.blind .thumb span { visibility: visible !important; }
+.thumb small { color: var(--color-muted-2); font-size: .75rem; }
+.thumb.held { border-color: var(--color-accent); background: var(--color-accent); color: var(--color-bg); }
+.thumb.held small { color: inherit; }
+
+/* 配列 */
+[data-map] .key { height: 2.6rem; font-size: 1.0625rem; }
+.rules { margin: var(--sp-3) 0 0; padding: 0; list-style: none; font-size: var(--fs-body); }
+.rules li { padding: .55rem 0; border-bottom: var(--hair); color: var(--color-muted); line-height: 1.7; }
+.rules a { color: var(--color-accent); }
+/* 統計 */
+#s-turns, #s-slip { --label: 8.5rem; --tail: 6.5rem; }
+.bar small { color: var(--color-muted-2); }
+.cell .char { font-family: var(--font-mincho); }
+/* 설정 */
+#set { display: grid; gap: var(--sp-2); min-width: 19rem; }
+#set .seg button { justify-content: center; }
+#set p { color: var(--color-muted-2); font-size: var(--fs-caption); }
+@media (max-width: 480px) {
+  .sheet { min-height: 9.5rem; margin-top: var(--sp-3); padding: var(--sp-2); gap: var(--sp-2); }
+  #kana { font-size: 2.1rem; }
+  #kana.long { font-size: 1.3rem; }
+  .keys, .krow { gap: 4px; }
+  .keys { --mid: 5px; margin-top: var(--sp-3); }
+  .key { flex-basis: calc((100% - 36px - var(--mid)) / 10); height: 3.5rem; }
+  #keys[data-layer="0"] .k0, #keys[data-layer="1"] .k1, #keys[data-layer="2"] .k2 { bottom: 1.4rem; }
+  #keys .key .k1 { padding-left: .15rem; } #keys .key .k2 { padding-right: .15rem; }
+  .thumbs .thumb { flex-basis: 50%; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+<header class="mast">
+  <a class="side" href="/tools/">道具</a>
+  <h1>イズミ30×3</h1>
+  <nav>
+    <button type="button" data-tab="practice">練習</button>
+    <button type="button" data-tab="layout">配列</button>
+    <button type="button" data-tab="stats">統計</button>
+  </nav>
+</header>
+
+<main>
+  <section data-page="practice">
+    <div class="staged"><button type="button" id="stage" aria-expanded="false" aria-controls="stages"></button><button type="button" id="onward" hidden>次の段階へ</button><div id="stages" hidden></div></div>
+    <div class="sheet"><div id="word"></div><div id="kana"></div><div id="then"></div></div>
+    <div id="keys" role="group"></div>
+  </section>
+
+  <section data-page="layout" hidden>
+    <div id="maps"></div>
+    <div class="block"><div class="sect"><h2>規則</h2></div>
+      <ul class="rules">
+        <li>Spaceを押している間は左Shift、Backspaceを押している間は右Shift。短く押すと、それぞれ変換と確定になる。</li>
+        <li>濁音はすべて左Shift層にある。小書きと半濁音は、「ょ」「ゅ」を除いて右Shift層にある。</li>
+        <li>か→が、つ→づ→っ、は→ば→ぱ のように、変形はなるべく元の仮名と同じキーに重なる。</li>
+        <li>★はカタカナ変換キー、太字はホームポジション。下に線のある2つのキーに人差し指を置く。</li>
+        <li>設計とほかの方式との比較は、<a href="https://w.halv.kr/%E3%82%A4%E3%82%BA%E3%83%9F30%C3%973" target="_blank" rel="noopener">쩌모위키の「イズミ30×3」</a>にある。</li>
+      </ul>
+    </div>
+  </section>
+
+  <section data-page="stats" hidden>
+    <div class="sect"><h2>統計</h2></div>
+    <div class="figures"><div><b id="s-all"></b><span>打った仮名</span></div><div><b id="s-acc"></b><span>正確さ</span></div><div><b id="s-known"></b><span>覚えた仮名</span></div></div>
+    <div class="block"><div class="sect"><h2>層の切り替え</h2><span class="side">前の仮名からの時間</span></div><div class="bars" id="s-turns"></div></div>
+    <div class="block"><div class="sect"><h2>まちがいの内わけ</h2></div><div class="bars" id="s-slip"></div>
+      <p class="note">「短押しになった」は、SpaceやBackspaceを押したつもりが先に離れて、基本層の仮名になったもの。</p></div>
+    <div class="block"><div class="sect"><h2>苦手な仮名</h2><span class="side">遅い、またはまちがえやすい</span></div><div class="cells" id="s-bad"></div></div>
+    <p class="note">記録はこのブラウザーにだけ残る。</p>
+  </section>
+</main>
+<p class="colophon">© 2026 halvfjerde</p>
+</div>
+
+<footer class="statusbar"><div class="statusbar__in">
+  <span class="tally">今日<b id="n-day">0</b></span>
+  <span class="tally"><span class="wide">正確さ</span><b id="n-acc">–</b></span>
+  <span class="track" id="track" role="img" aria-label="この段階で覚えた仮名"></span>
+  <span class="tally"><b id="n-speed">–</b> かな/分</span>
+  <div class="pop">
+    <button type="button" id="setBtn" aria-expanded="false" aria-controls="set">設定</button>
+    <div class="pop__panel" id="set" hidden>
+      <p>次のキーを示す</p>
+      <div class="seg" id="hint" role="group" aria-label="次のキーを示す"><button type="button" value="0">いつも</button><button type="button" value="1">まちがえたら</button><button type="button" value="2">示さない</button></div>
+      <p>キーの文字</p>
+      <div class="seg" id="face" role="group" aria-label="キーの文字"><button type="button" value="0">見せる</button><button type="button" value="1">かくす</button></div>
+    </div>
+  </div>
+</div></footer>
+<script type="module" src="ui.js?v=2"></script>
+</body>
+</html>

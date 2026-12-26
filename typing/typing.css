@@ -1,0 +1,70 @@
+/*
+ * 타자 연습 공통 (倉頡·速成, イズミ30×3): 단계 줄, 문제 칸, 자판, 표.
+ * 토큰과 머리·꼬리·맨 아래 줄은 /house.css. 쪽마다 색상(--accent-h)과 글꼴만 정한다.
+ */
+:root { --measure: 40rem; --ok: oklch(var(--accent-l) var(--accent-c) 141); }
+body { padding-bottom: 3.25rem; }
+main { margin-top: var(--sp-2); }
+.tally b { margin-left: .3em; color: var(--color-text); font-family: var(--font-gothic-b); font-weight: 700; font-synthesis: none; font-variant-numeric: lining-nums tabular-nums; }
+.track { min-width: 2.5rem; }
+@media (max-width: 480px) { .wide { display: none; } }
+.ts-glyphs { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+/* ══ 단계: 이름 …… 익힌 수. 누르면 모든 단계가 펼쳐진다 ══ */
+.staged { position: relative; display: flex; margin-top: var(--sp-2); border-bottom: var(--rule); }
+#stage, #stages button { display: flex; align-items: center; gap: var(--sp-2); width: 100%; min-height: 2.75rem; padding: 0; border: 0; background: none; text-align: left; white-space: nowrap; }
+#stage { flex: 1; min-width: 0; }
+#onward { margin-left: var(--sp-3); padding: 0; border: 0; background: none; color: var(--color-accent); font-family: var(--font-gothic-b); font-weight: 700; font-synthesis: none; white-space: nowrap; }
+#stage .nm { font-family: var(--font-gothic-b); font-size: var(--fs-body); font-weight: 700; font-synthesis: none; }
+.staged small { margin-left: .3em; color: var(--color-muted-2); font-family: var(--font-gothic); font-size: var(--fs-caption); font-weight: 400; }
+.staged i { flex: 1; min-width: 1rem; border-bottom: 1.5px dotted var(--color-rule); }
+.staged .ct { color: var(--color-muted); font-variant-numeric: lining-nums tabular-nums; }
+#stage svg { width: 1rem; fill: none; stroke: var(--color-muted-2); stroke-width: 1.2; }
+#stage:hover .nm, #stage[aria-expanded=true] .nm, #stages button:hover .nm, #stages .selected .nm { color: var(--color-accent); }
+#stages { position: absolute; inset: calc(100% + 4px) 0 auto; z-index: 12; padding: var(--sp-1) var(--sp-3); border: var(--edge); background: var(--color-bg); box-shadow: 0 6px 18px -10px rgb(0 0 0 / .25); }
+#stages button + button { border-top: var(--hair); }
+
+/* ══ 문제 ══ */
+.sheet { display: grid; justify-items: center; align-content: center; gap: var(--sp-2); padding: var(--sp-3); border: var(--hair); border-radius: var(--radius); background: var(--color-bg-alt); user-select: none; -webkit-user-select: none; }
+
+/* ══ 자판 ══ */
+.keys { display: grid; gap: 5px; margin-top: var(--sp-4); touch-action: manipulation; -webkit-touch-callout: none; }
+.krow { display: flex; justify-content: center; gap: 5px; }
+.key { position: relative; flex: 0 0 calc((100% - 45px) / 10); display: grid; place-items: center; align-content: center; height: 2.75rem; padding: 0; border: var(--edge); border-radius: var(--radius); background: var(--color-bg); line-height: 1.2; user-select: none; -webkit-user-select: none; touch-action: manipulation; }
+.key.none { visibility: hidden; }
+.key:disabled { color: var(--color-muted-4); cursor: default; }
+@media (hover: hover) { button.key:not(:disabled):hover { border-color: var(--color-accent); } }
+/* 검지가 놓이는 자리 (F·J): 바탕을 한 단 짙게, 아래에 진짜 자판의 돌기 같은 줄 */
+.key.index { background: var(--color-bg-alt); }
+.key.index::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 46%; height: 3px; border-radius: 2px 2px 0 0; background: var(--color-text); transform: translateX(-50%); }
+.key.lit { border-color: var(--color-accent); background: var(--color-accent-soft); box-shadow: inset 0 0 0 1px var(--color-accent); }
+.key.hit { animation: hit .3s ease-out; }
+.key.miss { animation: miss .45s ease-out; }
+@keyframes hit { from { background: color-mix(in srgb, var(--color-accent) 40%, var(--color-bg)); } }
+@keyframes miss { from { border-color: var(--color-danger); background: color-mix(in srgb, var(--color-danger) 45%, var(--color-bg)); } }
+
+/* ══ 표와 막대 ══ */
+.block { margin-top: var(--sp-5); }
+.figures { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; border-bottom: var(--hair); text-align: center; }
+.figures div { padding: var(--sp-3) 0; }
+.figures div + div { border-left: var(--hair); }
+.figures b { display: block; font-family: var(--font-gothic-b); font-size: 1.5rem; font-weight: 700; font-synthesis: none; line-height: 1.3; font-variant-numeric: lining-nums tabular-nums; }
+.figures span { color: var(--color-muted-2); font-size: var(--fs-caption); }
+.bars { margin-top: var(--sp-3); }
+.bar { display: grid; grid-template-columns: var(--label, 3.4rem) 1fr; align-items: center; padding: .2rem 0; font-size: var(--fs-caption); position: relative; }
+.bar span { color: var(--color-muted-2); }
+.bar i { width: calc((100% - var(--tail, 2.5rem)) * var(--v)); height: .6rem; background: var(--color-accent); }
+.bar b { position: absolute; left: calc(var(--label, 3.4rem) + (100% - var(--label, 3.4rem) - var(--tail, 2.5rem)) * var(--v) + .45rem); font-weight: 400; font-variant-numeric: lining-nums tabular-nums; }
+/* 바둑판처럼 늘어놓은 글자 */
+.cells { display: grid; grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr)); gap: var(--sp-1); margin-top: var(--sp-3); }
+.cell { position: relative; padding: var(--sp-2) 2px; border: 0; border-bottom: var(--hair); background: none; text-align: center; line-height: 1.3; }
+.cell .char { display: block; font-size: 1.75rem; }
+.cell .sub { display: block; color: var(--color-muted-2); font-size: .75rem; }
+.cell .cnt { position: absolute; top: 2px; right: 4px; color: var(--color-danger); font-size: .75rem; }
+.cell.known .char { color: var(--ok); }
+button.cell:hover { border-color: var(--color-accent); color: var(--color-accent); }
+.empty { grid-column: 1 / -1; padding: var(--sp-5) 0; color: var(--color-muted-2); text-align: center; }
+.note { margin-top: var(--sp-3); color: var(--color-muted); font-size: var(--fs-body); line-height: 1.75; }
+.note a { color: var(--color-accent); }
+
+@media (prefers-reduced-motion: reduce) { .key.miss { border-color: var(--color-danger); } }
