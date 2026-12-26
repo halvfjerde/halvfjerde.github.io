@@ -38,7 +38,7 @@ html[data-lang="ko"] [data-l="ja"], html[data-lang="ja"] [data-l="ko"] { display
 .shelf { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-5); margin: var(--sp-4) 0 0; padding: 0; list-style: none; }
 .tool { --color-accent: oklch(var(--accent-l) var(--accent-c) var(--h)); --color-accent-soft: color-mix(in srgb, var(--color-accent) 14%, var(--color-bg)); }
 .tool h3 { margin: var(--sp-3) 0 0; font-family: var(--font-gothic-b); font-size: 1.125rem; font-weight: 700; font-synthesis: none; line-height: 1.35; }
-.tool p { margin-top: 2px; color: var(--color-muted); font-family: var(--font-mincho); font-size: var(--fs-body); line-height: 1.55; word-break: keep-all; }
+.tool p { margin-top: var(--sp-2); color: var(--color-muted); font-family: var(--font-mincho); font-size: var(--fs-body); line-height: 1.55; word-break: keep-all; }
 html[data-lang="ja"] .tool p { word-break: normal; line-break: strict; }
 .tool a:hover h3, .tool a:focus-visible h3 { color: var(--color-accent); }
 
