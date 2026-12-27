@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex">
+<title>timetable-collector</title>
+<style>body{max-width:38rem;margin:2.5rem auto;padding:0 1rem;font:0.926rem/1.7 serif}h1{font:bold 1.5rem sans-serif}h2{font:bold 1rem sans-serif;margin-top:2rem}</style></head><body>
+<h1>timetable-collector</h1>
+<p>시외버스 시각표를 모으는 프로그램입니다. 시외버스 예매 사이트에 공개된 시각표만 읽으며, 로그인하거나 예매하지 않고 개인정보도 다루지 않습니다.</p>
+<h2>요청 빈도</h2>
+<p>한 번에 하나씩만 요청합니다. 요청 간격은 버스타고 20초 이상, 티머니 80초이며, 티머니에는 밤 11시부터 아침 6시까지 요청하지 않습니다. 응답이 느려지면 간격을 두 배로 늘립니다.</p>
+<h2>중단 요청</h2>
+<p>아래 주소로 알려 주시면 중단하겠습니다.</p>
+<p><strong><a href="mailto:real.qpty@gmail.com">real.qpty@gmail.com</a></strong></p>
+<hr>
+<div lang="en"><p>This program collects intercity bus timetables. It reads only the timetables that the booking sites show publicly; it does not sign in, book or handle personal data.</p>
+<p>It sends one request at a time: at least 20 seconds apart to Bustago, 80 seconds apart to T-money, and none to T-money between 23:00 and 06:00. If answers become slow, it waits twice as long.</p>
+<p>To have it stopped, write to the address above.</p></div>
+</body></html>
