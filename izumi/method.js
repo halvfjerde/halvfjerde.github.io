@@ -13,9 +13,9 @@ const LAYOUTS = {
     'やっわぁ・ぷぅゆぉぺ' + 'ーらりもぃぱねおをよ' + 'ぬむみめぇ・ゃぽへぴ',
   ] },
   izumi84: { name: 'イズミ84', space: false, layers: [
-    'なつれ。じふゅょさせ' + 'のんしう、はかいてた' + 'ちるきくえまこすにと',
-    '・づびずぞぶげそざぜ' + '・ろひけべばがあでだ' + '・ゔぎぐぢぼごよほど',
-    'やっわぁぴぷぅゆぉ・' + 'ーらりもぃぱねおを・' + 'ぬむみめぇぺゃぽへ・',
+    'なつれ。っふゅょさせ' + 'のんしう、はかいてた' + 'ちるきくえまこすにと',
+    '・づびざずぶげそじぜ' + '・ろぞぼべばがあでだ' + '・ゔぎぐぢけごよほど',
+    'やおわぁひぷぅゆぉ・' + 'をらりもーぱねぃぴ・' + 'ぬむみめぇぺゃぽへ・',
   ] },
 };
 export const NAMES = ['基本層', '左Shift層', '右Shift層'];
@@ -39,7 +39,7 @@ function make(id, { name, space, layers }) {
   const steps = [
     ['ホーム段', '基本層', row(1)], ['上段', '基本層', row(0)], ['下段', '基本層', row(2)],
     ['同じキーの濁音', '左Shift', left.filter(same)], ['残りの左Shift', '左Shift', left.filter((c) => !same(c))],
-    ['っ・ぱ・ぷとや・ら・わ行', '右Shift', right.filter((c) => FIRST.includes(c))], ['残りの右Shift', '右Shift', right.filter((c) => !FIRST.includes(c))],
+    [`${right.includes('っ') ? 'っ・' : ''}ぱ・ぷとや・ら・わ行`, '右Shift', right.filter((c) => FIRST.includes(c))], ['残りの右Shift', '右Shift', right.filter((c) => !FIRST.includes(c))],
   ];
   const known = new Set();
   const stages = steps.map(([title, note, units]) => {
