@@ -1,6 +1,6 @@
 /*
  * halv.kr 의 도구 공통: 토큰, 머리(題字), 꼬리, 맨 아래 줄, 단추, 칸.
- * 쓰는 곳: /m2m/ /cangjie/ /curlybrace/. 값은 b.halv.kr·d.halv.kr·y.halv.kr·g.halv.kr 과 같다.
+ * 쓰는 곳: /cangjie/ /izumi/ /curlybrace/, q·e·t.halv.kr. 값은 b.halv.kr·d.halv.kr·y.halv.kr·g.halv.kr 과 같다.
  * 선은 셋뿐이다: --rule 절 제목 아래, --hair 줄 사이, 점선은 이름과 값 사이. 상자는 단추와 적는 칸에만.
  * 도구마다 색상(--accent-h) 하나만 정한다.
  */

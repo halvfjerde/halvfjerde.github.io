@@ -453,9 +453,21 @@
               <span class="row-name"><span data-l="ko">유셰레카수도학원</span><span data-l="ja">ユシェレカ首都学院</span></span><span class="row-lead"></span>
               <span class="row-desc"><span data-l="ko">대학 콘셉트 디스코드 서버</span><span data-l="ja">大学がコンセプトのDiscordサーバー</span></span>
             </a>
-            <a class="row" style="--h: 141" href="/tools/" target="_blank" rel="noopener">
+            <a class="row" style="--h: 141" href="https://q.halv.kr/" target="_blank" rel="noopener" data-tools>
               <span class="row-name"><span data-l="ko">도구</span><span data-l="ja">道具</span></span><span class="row-lead"></span>
-              <span class="row-desc"><span data-l="ko">편집기, 변환기, 입력 연습, RSVP 리더</span><span data-l="ja">エディタ・変換器・入力練習・RSVPリーダー</span></span>
+              <span class="row-desc"><span data-l="ko">편집기, 입력 연습, RSVP 리더</span><span data-l="ja">エディタ・入力練習・RSVPリーダー</span></span>
+            </a>
+            <a class="row" style="--h: 250" href="https://e.halv.kr/" target="_blank" rel="noopener">
+              <span class="row-name"><span data-l="ko">위키 편집기</span><span data-l="ja">ウィキエディタ</span></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">위키 문서와 표</span><span data-l="ja">ウィキの記事と表</span></span>
+            </a>
+            <a class="row" style="--h: 250" href="https://t.halv.kr/" target="_blank" rel="noopener">
+              <span class="row-name"><span data-l="ko">시각표 편집기</span><span data-l="ja">時刻表エディタ</span></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">위키에 넣을 시각표</span><span data-l="ja">ウィキに載せる時刻表</span></span>
+            </a>
+            <a class="row" style="--h: 250" href="https://e.halv.kr/m2m/" target="_blank" rel="noopener">
+              <span class="row-name"><span data-l="ko">MD 변환기</span><span data-l="ja">MD変換器</span></span><span class="row-lead"></span>
+              <span class="row-desc"><span data-l="ko">마크다운을 위키 문법으로</span><span data-l="ja">Markdownをウィキ記法に</span></span>
             </a>
           </div>
         </div>
@@ -602,8 +614,9 @@
       document.documentElement.dataset.lang = lang;
       document.documentElement.lang = lang;
       if (save) { try { localStorage.setItem('halv-lang', lang); } catch (e) {} }
-      /* g.halv.kr 은 저장한 언어를 볼 수 없으므로 주소로 알려 준다 */
+      /* g·q.halv.kr 은 저장한 언어를 볼 수 없으므로 주소로 알려 준다 */
       document.querySelector('[data-games]').href = `https://g.halv.kr/?lang=${lang}`;
+      document.querySelector('[data-tools]').href = `https://q.halv.kr/?lang=${lang}`;
       /* TypeSquare 는 보이는 글자만 받아 오므로, 언어를 바꾸면 다시 부른다 */
       if (window.Ts && Ts.loadFont) Ts.loadFont();
     }
