@@ -1,10 +1,10 @@
 /*
- * 작업 화면 둘의 공통: 위키 편집기(e.halv.kr), 시각표 편집기(t.halv.kr).
+ * 위키 도구 셋의 공통: 위키 편집기(e.halv.kr), 시각표 편집기(t.halv.kr), MD 변환기(e.halv.kr/m2m/).
  * house.css 의 토큰과 부품(題字, 단추, 칸) 위에 작업 화면의 짜임만 더한다.
  *   맨 위: 다른 쪽의 題字(.mast)를 한 줄로. 왼쪽 도구, 가운데 도구 셋, 오른쪽 문서 동작
  *   작업 화면: 두 쪽(편집 | 미리보기). 쪽마다 머리줄 하나와 가는 줄
  *   도구 띠: 서로 붙은 단추 묶음. 고른 것에 맞는 묶음이 앞에 온다
- * 바꾸면 두 편집기에서 ?v= 를 올린다.
+ * 바꾸면 세 도구에서 ?v= 를 올린다.
  */
 
 /* ══ 토큰 ══ */
@@ -76,7 +76,8 @@ html, body { height: 100%; }
 .tools { display: flex; flex: none; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3); padding: var(--sp-2) 0; border-bottom: var(--hair); }
 .strip { display: inline-flex; flex: none; align-items: center; border: var(--edge); border-radius: var(--radius); }
 .strip > * + * { border-left: var(--hair); }
-.ctxname { flex: none; max-width: 14em; overflow: hidden; color: var(--color-accent); font-family: var(--font-gothic-b); font-size: var(--fs-ui); font-weight: 700; font-synthesis: none; text-overflow: ellipsis; white-space: nowrap; }
+/* 고른 것의 이름: 스프레드시트의 이름 상자. 크기가 늘 같아서 뒤의 단추가 밀리지 않는다. 긴 이름은 잘리고, 올려 두면 다 보인다 */
+.ctxname { box-sizing: border-box; flex: none; width: 9em; height: var(--control); padding: 0 .6rem; overflow: hidden; border: var(--edge); border-radius: var(--radius); background: var(--color-bg); color: var(--color-text); font-size: var(--fs-ui); line-height: calc(var(--control) - 2px); text-overflow: ellipsis; white-space: nowrap; }
 .ctxhint { overflow: hidden; color: var(--color-muted-2); font-size: var(--fs-small); text-overflow: ellipsis; white-space: nowrap; }
 
 /* ══ 펼침 ══ house.css 의 .pop 은 아래 줄의 설정에 붙는 것이라 여기서 자리를 다시 정한다 */
