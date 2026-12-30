@@ -87,7 +87,15 @@ html, body { height: 100%; }
 .strip { display: inline-flex; flex: none; align-items: center; border: var(--edge); border-radius: var(--radius); }
 .strip > * + * { border-left: var(--hair); }
 /* 고른 것의 이름: 스프레드시트의 이름 상자. 크기가 늘 같아서 뒤의 단추가 밀리지 않는다. 긴 이름은 잘리고, 올려 두면 다 보인다 */
-.ctxname { box-sizing: border-box; flex: none; width: 9em; height: var(--control); padding: 0 .6rem; overflow: hidden; border: var(--edge); border-radius: var(--radius); background: var(--color-bg); color: var(--color-text); font-size: var(--fs-ui); line-height: calc(var(--control) - 2px); text-overflow: ellipsis; white-space: nowrap; }
+.ctxname { box-sizing: border-box; flex: none; width: 9em; height: var(--control); padding: 0 .6rem; overflow: hidden; border: var(--edge); border-radius: var(--radius); background: var(--color-bg); color: var(--color-accent); font-family: var(--font-gothic-b); font-size: var(--fs-ui); font-weight: 700; font-synthesis: none; line-height: calc(var(--control) - 2px); text-overflow: ellipsis; white-space: nowrap; }
+/* 함께 넘어가는 묶음: 테를 1px 겹쳐, 한 줄에 서면 한 상자로 보인다 */
+.grp { display: inline-flex; flex: none; align-items: center; margin-right: -1px; border: var(--edge); }
+.grp:first-child { border-radius: var(--radius) 0 0 var(--radius); }
+.grp:last-child { border-radius: 0 var(--radius) var(--radius) 0; }
+.grp:only-child { border-radius: var(--radius); }
+.grp > .tsep { align-self: stretch; border-left: var(--edge); }
+/* 문서 동작: 좁으면 되돌리기 쪽과 문서 쪽이 따로 넘어간다. 단추 하나만 남지 않게 */
+.actgrp { display: inline-flex; flex: none; align-items: center; gap: var(--sp-2); }
 .ctxhint { overflow: hidden; color: var(--color-muted-2); font-size: var(--fs-small); text-overflow: ellipsis; white-space: nowrap; }
 
 /* ══ 펼침 ══ house.css 의 .pop 은 아래 줄의 설정에 붙는 것이라 여기서 자리를 다시 정한다 */
@@ -151,7 +159,7 @@ input[type=checkbox]:checked::after { content: ""; display: block; width: .3rem;
   .mast .acts { grid-area: 3 / 1 / auto / -1; }
 }
 /* 일본어 단추는 글자가 많다: 좁은 화면에서도 문서 동작이 한 줄에 들도록 */
-@media (max-width: 430px) { :root:lang(ja) .mast .acts { gap: var(--sp-1); } :root:lang(ja) .mast .acts .btn { padding: 0 .4rem; font-size: var(--fs-small); } :root:lang(ja) .mast .acts .ib { min-width: 1.875rem; padding: 0; } :root:lang(ja) .tabs { gap: .9rem; } :root:lang(ja) .tabbar :is(.seg button, .viewctl > .btn) { padding: 0 .45rem; } :root:lang(ja) .viewctl { gap: var(--sp-1); } }
+@media (max-width: 430px) { :root:lang(ja) .mast :is(.acts, .actgrp) { gap: var(--sp-1); } :root:lang(ja) .mast .acts .btn { padding: 0 .4rem; font-size: var(--fs-small); } :root:lang(ja) .mast .acts .ib { min-width: 1.875rem; padding: 0; } :root:lang(ja) .tabs { gap: .9rem; } :root:lang(ja) .tabbar :is(.seg button, .viewctl > .btn) { padding: 0 .45rem; } :root:lang(ja) .viewctl { gap: var(--sp-1); } }
 
 /* ══ 좁은 화면: 두 쪽은 위아래로 ══ */
 @media (max-width: 900px) {
@@ -160,9 +168,8 @@ input[type=checkbox]:checked::after { content: ""; display: block; width: .3rem;
   .main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto auto; }
   .pane.editor { height: 78svh; min-height: 26rem; }
   .pane.preview { min-height: 20rem; }
-  .tools { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .ctxhint { display: none; }
-  /* 띠가 옆으로 밀리므로 펼침은 화면 아래에 연다 */
+  /* 좁은 화면에서는 펼침을 화면 아래에 연다 */
   details.menu > .pop, details.menu > .pop.narrow { position: fixed; inset: auto var(--sp-3) calc(var(--sp-3) + env(safe-area-inset-bottom, 0px)); z-index: 46; max-height: 70vh; overflow: auto; }
   details.menu[open] > summary::before { content: ""; position: fixed; inset: 0; z-index: 45; background: rgb(0 0 0 / .3); }
 }
