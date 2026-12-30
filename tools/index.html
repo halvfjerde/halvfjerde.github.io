@@ -8,7 +8,7 @@
 <script>/* 2026-12-30 에 옮김: 뒤에 붙은 ?… 와 #… 는 그대로 넘긴다. 고른 언어는 저장한 곳이 달라지므로 주소로 알려 준다 */
 (function () {
   var q = new URLSearchParams(location.search);
-  if (!q.has('lang')) { var l = null; try { l = localStorage.getItem('halv-lang'); } catch (e) {} if (l === 'ja' || l === 'ko') q.set('lang', l); }
+  if (!q.has('lang') && !/(^|;\s*)halv-lang=/.test(document.cookie)) { var l = null; try { l = localStorage.getItem('halv-lang'); } catch (e) {} if (l === 'ja' || l === 'ko') q.set('lang', l); }
   var s = q.toString();
   location.replace('https://q.halv.kr/' + (s ? '?' + s : '') + location.hash);
 })();

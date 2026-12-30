@@ -9,6 +9,8 @@
     (function () {
       var l = null;
       try { l = new URLSearchParams(location.search).get('lang'); } catch (e) {}
+      /* 위키 도구에서 고른 말은 .halv.kr 쿠키에 있다 */
+      if (!l) { var c = /(?:^|;\s*)halv-lang=(ko|ja)\b/.exec(document.cookie); if (c) l = c[1]; }
       if (!l) { try { l = localStorage.getItem('halv-lang'); } catch (e) {} }
       if (!l) l = (navigator.language || '').slice(0, 2) === 'ja' ? 'ja' : 'ko';
       if (l === 'ja' || l === 'ko') { document.documentElement.dataset.lang = l; document.documentElement.lang = l; }
@@ -459,7 +461,7 @@
             </a>
             <a class="row" style="--h: 250" href="https://e.halv.kr/" target="_blank" rel="noopener">
               <span class="row-name"><span data-l="ko">위키 편집기</span><span data-l="ja">ウィキエディタ</span></span><span class="row-lead"></span>
-              <span class="row-desc"><span data-l="ko">위키 문서와 표</span><span data-l="ja">ウィキの記事と表</span></span>
+              <span class="row-desc"><span data-l="ko">위키 문서와 표</span><span data-l="ja">ウィキの文書と表</span></span>
             </a>
             <a class="row" style="--h: 250" href="https://t.halv.kr/" target="_blank" rel="noopener">
               <span class="row-name"><span data-l="ko">시각표 편집기</span><span data-l="ja">時刻表エディタ</span></span><span class="row-lead"></span>
@@ -467,7 +469,7 @@
             </a>
             <a class="row" style="--h: 250" href="https://e.halv.kr/m2m/" target="_blank" rel="noopener">
               <span class="row-name"><span data-l="ko">MD 변환기</span><span data-l="ja">MD変換器</span></span><span class="row-lead"></span>
-              <span class="row-desc"><span data-l="ko">마크다운을 위키 문법으로</span><span data-l="ja">Markdownをウィキ記法に</span></span>
+              <span class="row-desc"><span data-l="ko">마크다운을 위키 문법으로</span><span data-l="ja">Markdownをウィキ構文に</span></span>
             </a>
           </div>
         </div>
@@ -613,7 +615,10 @@
     function setLang(lang, save) {
       document.documentElement.dataset.lang = lang;
       document.documentElement.lang = lang;
-      if (save) { try { localStorage.setItem('halv-lang', lang); } catch (e) {} }
+      if (save) {
+        try { localStorage.setItem('halv-lang', lang); } catch (e) {}
+        document.cookie = 'halv-lang=' + lang + '; domain=.halv.kr; path=/; max-age=31536000; SameSite=Lax';
+      }
       /* g·q.halv.kr 은 저장한 언어를 볼 수 없으므로 주소로 알려 준다 */
       document.querySelector('[data-games]').href = `https://g.halv.kr/?lang=${lang}`;
       document.querySelector('[data-tools]').href = `https://q.halv.kr/?lang=${lang}`;
